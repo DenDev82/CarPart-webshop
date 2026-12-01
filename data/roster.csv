@@ -1,0 +1,16 @@
+partNo,brand,name,category,price,stock,oem,cross,fits
+HU 7008 z,Mann,Filter ulja,Filteri,15,4,03L115562,,Volkswagen|Caddy 3 (2K)|2.0 TDI 103 kW;Volkswagen|Golf 6|2.0 TDI 103 kW;Audi|A4 B8|2.0 TDI 105 kW
+W 712/94,Mann,Filter ulja,Filteri,13,6,038115561B,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW;Volkswagen|Golf 5|1.9 TDI 77 kW
+HU 8002 z,Mann,Filter ulja,Filteri,14,5,03C115561D,,Volkswagen|Golf 6|1.4 TSI 90 kW
+C 27 006,Mann,Zračni filter,Filteri,16,3,1K0129620D,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW;Volkswagen|Golf 5|1.9 TDI 77 kW
+CUK 2939,Mann,Filter kabine,Filteri,12,8,1K0819644B,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW;Volkswagen|Caddy 3 (2K)|2.0 TDI 103 kW;Volkswagen|Golf 5|1.9 TDI 77 kW
+GDB1550,TRW,Prednje kočione pločice,Kočnice,48,4,1K0698151,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW;Volkswagen|Golf 5|1.9 TDI 77 kW
+GDB1550X,TRW,Prednje kočione pločice,Kočnice,52,2,8K0698151,,Audi|A4 B8|2.0 TDI 105 kW
+DF4165,TRW,Prednji kočioni disk,Kočnice,75,2,1K0615301AA,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW;Volkswagen|Golf 5|1.9 TDI 77 kW
+SP 4001,Sachs,Prednji amortizer,Ovjes,95,0,1K0413031BL,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW
+SP 4002,Sachs,Zadnji amortizer,Ovjes,70,0,2K0513029,,Volkswagen|Caddy 3 (2K)|2.0 TDI 103 kW
+BKUR6ET-10,NGK,Svjećica,Motor,9,12,101905601F,,Volkswagen|Golf 6|1.4 TSI 90 kW
+0 986 487 xxx,Bosch,Remen klinasti rebrasti,Motor,22,3,,,Volkswagen|Caddy 3 (2K)|1.9 TDI 77 kW
+S 61 002,Mann,Filter goriva,Filteri,24,2,,,Volkswagen|Caddy 3 (2K)|2.0 TDI 103 kW
+E1250,Valeo,Žaruljica H7,Elektrika,6,25,,,Volkswagen|Golf 6|1.4 TSI 90 kW;Volkswagen|Caddy 3 (2K)|2.0 TDI 103 kW
+ 
