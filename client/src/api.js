@@ -71,6 +71,10 @@ export const admin = {
   addPart: data => send('POST', '/api/admin/parts', data),
   savePart: (id, data) => send('PUT', '/api/admin/parts/' + id, data),
   deletePart: id => send('DELETE', '/api/admin/parts/' + id),
+  tires: q => send('GET', '/api/admin/tires?' + qs({ q })),
+  addTire: data => send('POST', '/api/admin/tires', data),
+  saveTire: (id, data) => send('PUT', '/api/admin/tires/' + id, data),
+  deleteTire: id => send('DELETE', '/api/admin/tires/' + id),
   orders: status => send('GET', '/api/admin/orders?' + qs({ status })),
   setOrderStatus: (id, status) => send('PATCH', '/api/admin/orders/' + id, { status }),
 };

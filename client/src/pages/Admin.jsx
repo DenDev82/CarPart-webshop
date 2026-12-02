@@ -7,11 +7,12 @@ import { PageHead } from './InfoPages.jsx';
 import { STATUS, dateText } from '../data/orders.js';
 import { PART_GROUPS, GROUP_TILE } from '../data/partGroups.js';
 import { go, href } from '../router.js';
+import { SEASONS, WIDTHS, PROFILES, RIMS, seasonOf, sizeLabel } from '../data/tires.js';
 
-// Admin panel: ?tab=dijelovi (parts) or ?tab=narudzbe (orders)
+// Admin panel: ?tab=dijelovi (parts), ?tab=gume (tires) or ?tab=narudzbe (orders)
 export default function Admin({ params }) {
   const { user, ready } = useSession();
-  const tab = params.tab === 'narudzbe' ? 'narudzbe' : 'dijelovi';
+  const tab = ['gume', 'narudzbe'].includes(params.tab) ? params.tab : 'dijelovi';
 
   if (!ready) return <div className="wrap page"><div className="loading"><span className="spinner" /> Učitavam…</div></div>;
   if (user?.role !== 'admin') {
@@ -36,9 +37,10 @@ export default function Admin({ params }) {
       <div className="wrap page">
         <div className="tabs wide">
           <button className={tab === 'dijelovi' ? 'on' : ''} onClick={() => go('admin', { tab: 'dijelovi' })}><Icon name="wrench" size={18} /> Dijelovi</button>
+          <button className={tab === 'gume' ? 'on' : ''} onClick={() => go('admin', { tab: 'gume' })}><Icon name="tire" size={18} /> Gume</button>
           <button className={tab === 'narudzbe' ? 'on' : ''} onClick={() => go('admin', { tab: 'narudzbe' })}><Icon name="box" size={18} /> Narudžbe</button>
         </div>
-        {tab === 'dijelovi' ? <PartsAdmin /> : <OrdersAdmin />}
+        {tab === 'dijelovi' ? <PartsAdmin /> : tab === 'gume' ? <TiresAdmin /> : <OrdersAdmin />}
       </div>
     </>
   );
@@ -269,6 +271,227 @@ function PartForm({ part, onDone }) {
       {error && <p className="error">{error}</p>}
       <div className="pf-actions">
         <button className="btn btn-yellow" disabled={busy}>{busy ? 'Spremam…' : part ? 'Spremi promjene' : 'Dodaj dio'}</button>
+        <button type="button" className="btn btn-outline" onClick={() => onDone(false)}>Odustani</button>
+      </div>
+    </form>
+  );
+}
+
+// ---------- tires ----------
+function TiresAdmin() {
+  const [q, setQ] = useState('');
+  const [search, setSearch] = useState('');
+  const [version, setVersion] = useState(0);
+  const [res, setRes] = useState({ key: null, tires: [], error: '' });
+  const [editing, setEditing] = useState(null); // a tire, 'new', or null
+  const key = `${search}|${version}`;
+
+  useEffect(() => {
+    admin
+      .tires(search)
+      .then(tires => setRes({ key, tires, error: '' }))
+      .catch(e => setRes({ key, tires: [], error: e.message }));
+  }, [key, search]);
+
+  const reload = () => setVersion(v => v + 1);
+  const remove = async t => {
+    if (!window.confirm(`Obrisati „${t.brand} ${t.model || ''} ${sizeLabel(t)}“?`)) return;
+    try {
+      await admin.deleteTire(t._id);
+      reload();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  return (
+    <div>
+      {editing ? (
+        <TireForm
+          key={editing === 'new' ? 'new' : editing._id}
+          tire={editing === 'new' ? null : editing}
+          onDone={changed => { setEditing(null); if (changed) reload(); }}
+        />
+      ) : (
+        <div className="admin-bar">
+          <form className="mini-search" onSubmit={e => { e.preventDefault(); setSearch(q.trim()); }}>
+            <Icon name="search" size={18} />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Traži: 205/55 16, Michelin, Primacy…" />
+          </form>
+          <button className="btn btn-yellow" onClick={() => setEditing('new')}><Icon name="plus" size={18} /> Dodaj novu gumu</button>
+        </div>
+      )}
+      <p className="muted small">Gume možete dodavati i iz cjenovnika dobavljača: <span className="mono">npm run import-tires -- datoteka.csv</span></p>
+
+      {res.error && <p className="error">{res.error}</p>}
+      {res.key !== key ? (
+        <div className="loading"><span className="spinner" /> Učitavam…</div>
+      ) : res.tires.length === 0 ? (
+        <p className="muted">{search ? 'Ništa nije pronađeno.' : 'Još nema guma. Dodajte prvu.'}</p>
+      ) : (
+        <div className="admin-list">
+          <p className="muted small">{res.tires.length} {search ? 'pronađeno' : 'zadnje mijenjanih'} (najviše 200)</p>
+          {res.tires.map(t => (
+            <PriceStockLine
+              key={t._id + t.updatedAt}
+              item={t}
+              save={data => admin.saveTire(t._id, data)}
+              onEdit={() => { setEditing(t); window.scrollTo({ top: 0 }); }}
+              onDelete={() => remove(t)}
+            >
+              <b>{t.brand} {t.model}</b>
+              <span className="muted small">
+                <span className="mono">{sizeLabel(t)} {t.load}{t.speed}</span> · {seasonOf(t.season).name}
+                {t.xl ? ' · XL' : ''}{t.runflat ? ' · Run Flat' : ''} · Šifra {t.code}
+              </span>
+            </PriceStockLine>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// price and "Na stanju" changed right in the list (used for tires)
+function PriceStockLine({ item, save, onEdit, onDelete, children }) {
+  const [price, setPrice] = useState(String(item.price || ''));
+  const [inStock, setInStock] = useState(item.stock > 0);
+  const [saved, setSaved] = useState({ price: item.price || 0, inStock: item.stock > 0 });
+  const [state, setState] = useState('');
+  const priceNumber = Number(String(price).replace(',', '.')) || 0;
+  const changed = priceNumber !== saved.price || inStock !== saved.inStock;
+
+  const submit = async () => {
+    setState('saving');
+    try {
+      await save({ price: priceNumber, inStock });
+      setSaved({ price: priceNumber, inStock });
+      setState('saved');
+    } catch (e) {
+      setState(e.message);
+    }
+  };
+
+  return (
+    <article className="admin-part">
+      <div className="ap-info">{children}</div>
+      <label className="ap-price">
+        <input value={price} onChange={e => { setPrice(e.target.value); setState(''); }} inputMode="decimal" aria-label="Cijena" /> KM
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={inStock} onChange={e => { setInStock(e.target.checked); setState(''); }} /> Na stanju
+      </label>
+      <div className="ap-actions">
+        {changed && <button className="btn btn-sm btn-yellow" onClick={submit} disabled={state === 'saving'}>Spremi</button>}
+        {state === 'saved' && !changed && <span className="ok small"><Icon name="check" size={16} /> Spremljeno</span>}
+        {state && !['saving', 'saved'].includes(state) && <span className="error small">{state}</span>}
+        <button className="icon-btn" onClick={onEdit} aria-label="Uredi"><Icon name="edit" size={18} /></button>
+        <button className="icon-btn danger" onClick={onDelete} aria-label="Obriši"><Icon name="trash" size={18} /></button>
+      </div>
+    </article>
+  );
+}
+
+function TireForm({ tire, onDone }) {
+  const [f, setF] = useState({
+    brand: tire?.brand || '', model: tire?.model || '', code: tire?.code || '',
+    width: tire?.width ? String(tire.width) : '', profile: tire?.profile ? String(tire.profile) : '', rim: tire?.rim ? String(tire.rim) : '',
+    season: tire?.season || 'ljetne', load: tire?.load || '', speed: tire?.speed || '',
+    xl: Boolean(tire?.xl), runflat: Boolean(tire?.runflat),
+    fuel: tire?.fuel || '', wet: tire?.wet || '', noise: tire?.noise ? String(tire.noise) : '',
+    price: tire?.price ? String(tire.price) : '', inStock: tire ? tire.stock > 0 : true, img: tire?.img || '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const set = (k, v) => setF({ ...f, [k]: v });
+
+  const submit = async e => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const data = { ...f, price: Number(String(f.price).replace(',', '.')) || 0 };
+    if (!data.noise) delete data.noise;
+    try {
+      if (tire) await admin.saveTire(tire._id, data);
+      else await admin.addTire(data);
+      onDone(true);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
+
+  const field = (k, label, props = {}) => (
+    <label className="field">
+      <span>{label}</span>
+      <input value={f[k]} onChange={e => set(k, e.target.value)} {...props} />
+    </label>
+  );
+  const pick = (k, label, list, props = {}) => (
+    <label className="field">
+      <span>{label}</span>
+      <select value={f[k]} onChange={e => set(k, e.target.value)} {...props}>
+        <option value="">—</option>
+        {list.map(v => <option key={v} value={v}>{v}</option>)}
+      </select>
+    </label>
+  );
+
+  return (
+    <form className="part-form" onSubmit={submit}>
+      <h3>{tire ? `Uredi: ${tire.brand} ${tire.model || ''}` : 'Nova guma'}</h3>
+
+      <div className="pf-section">
+        <h4>1. Guma</h4>
+        <div className="form-grid">
+          {field('brand', 'Proizvođač *', { required: true, maxLength: 60, placeholder: 'npr. Michelin, Sava, Continental' })}
+          {field('model', 'Model', { maxLength: 80, placeholder: 'npr. Primacy 4' })}
+        </div>
+        <div className="form-grid three">
+          {pick('width', 'Širina *', WIDTHS, { required: true })}
+          {pick('profile', 'Visina *', PROFILES, { required: true })}
+          {pick('rim', 'Promjer (R) *', RIMS, { required: true })}
+        </div>
+        <div className="form-grid three">
+          <label className="field">
+            <span>Sezona</span>
+            <select value={f.season} onChange={e => set('season', e.target.value)}>
+              {SEASONS.map(x => <option key={x.key} value={x.key}>{x.name}</option>)}
+            </select>
+          </label>
+          {field('load', 'Nosivost', { maxLength: 10, placeholder: 'npr. 91' })}
+          {field('speed', 'Brzina', { maxLength: 3, placeholder: 'npr. V' })}
+        </div>
+        <div className="checks">
+          <label className="check"><input type="checkbox" checked={f.xl} onChange={e => set('xl', e.target.checked)} /> XL (ojačana)</label>
+          <label className="check"><input type="checkbox" checked={f.runflat} onChange={e => set('runflat', e.target.checked)} /> Run Flat</label>
+        </div>
+      </div>
+
+      <div className="pf-section">
+        <h4>2. EU oznaka (nije obavezno)</h4>
+        <div className="form-grid three">
+          {pick('fuel', 'Potrošnja goriva', ['A', 'B', 'C', 'D', 'E'])}
+          {pick('wet', 'Kočenje na mokrom', ['A', 'B', 'C', 'D', 'E'])}
+          {field('noise', 'Buka (dB)', { inputMode: 'numeric', maxLength: 2, placeholder: 'npr. 70' })}
+        </div>
+      </div>
+
+      <div className="pf-section">
+        <h4>3. Cijena i stanje</h4>
+        <div className="form-grid">
+          {field('price', 'Cijena po komadu (KM)', { inputMode: 'decimal', placeholder: '0 = upit za cijenu' })}
+          {field('code', 'Šifra (dobavljača ili EAN)', { maxLength: 60, placeholder: 'prazno = napravi se sama' })}
+        </div>
+        {field('img', 'Link slike (nije obavezno)', { maxLength: 500, placeholder: 'https://…' })}
+        <label className="check">
+          <input type="checkbox" checked={f.inStock} onChange={e => set('inStock', e.target.checked)} /> Na stanju
+        </label>
+      </div>
+
+      {error && <p className="error">{error}</p>}
+      <div className="pf-actions">
+        <button className="btn btn-yellow" disabled={busy}>{busy ? 'Spremam…' : tire ? 'Spremi promjene' : 'Dodaj gumu'}</button>
         <button type="button" className="btn btn-outline" onClick={() => onDone(false)}>Odustani</button>
       </div>
     </form>

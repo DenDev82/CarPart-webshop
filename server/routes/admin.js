@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { safeRouter } from '../services/safeRouter.js';
 import { Part } from '../models/Part.js';
 import { Order, ORDER_STATUSES } from '../models/Order.js';
+import { Tire } from '../models/Tire.js';
 import { requireAdmin } from '../services/auth.js';
 import { text } from '../services/text.js';
 import crypto from 'crypto';
@@ -84,6 +85,87 @@ router.delete('/parts/:id', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'bad id' });
   const gone = await Part.findByIdAndDelete(req.params.id);
   if (!gone) return res.status(404).json({ error: 'Dio nije pronađen.' });
+  res.json({ ok: true });
+});
+
+// ---------- tires ----------
+const SEASONS = ['ljetne', 'zimske', 'cjelogodisnje'];
+const size = (v, min, max) => {
+  const n = Number(String(v ?? '').replace(',', '.'));
+  return n >= min && n <= max ? n : null;
+};
+
+function tireFields(b) {
+  const out = {};
+  if (b.brand !== undefined) out.brand = text(b.brand, 60);
+  if (b.model !== undefined) out.model = text(b.model, 80);
+  if (b.width !== undefined) out.width = size(b.width, 100, 400);
+  if (b.profile !== undefined) out.profile = size(b.profile, 20, 95);
+  if (b.rim !== undefined) out.rim = size(b.rim, 10, 24);
+  if (b.season !== undefined) out.season = SEASONS.includes(b.season) ? b.season : 'ljetne';
+  if (b.load !== undefined) out.load = text(String(b.load), 10);
+  if (b.speed !== undefined) out.speed = text(b.speed, 3).toUpperCase();
+  if (b.xl !== undefined) out.xl = b.xl === true;
+  if (b.runflat !== undefined) out.runflat = b.runflat === true;
+  if (b.fuel !== undefined) out.fuel = text(b.fuel, 1).toUpperCase();
+  if (b.wet !== undefined) out.wet = text(b.wet, 1).toUpperCase();
+  if (b.noise !== undefined) out.noise = size(b.noise, 40, 90) ?? undefined;
+  if (b.img !== undefined) out.img = text(b.img, 500);
+  if (b.price !== undefined) out.price = Math.max(0, Math.round(Number(b.price) * 100) / 100 || 0);
+  if (b.inStock !== undefined) out.stock = b.inStock === true ? 1 : 0;
+  else if (b.stock !== undefined) out.stock = Math.max(0, Math.floor(Number(b.stock)) || 0);
+  return out;
+}
+const sizeMissing = t => !t.width || !t.profile || !t.rim;
+
+// list / search tires: by brand or model text, or by size like "205/55 16"
+router.get('/tires', async (req, res) => {
+  const q = text(req.query.q, 40);
+  const filter = {};
+  const nums = q.match(/\d{2,3}/g) || [];
+  if (q && /^[\d\s/rR.]+$/.test(q)) {
+    const [w, p, r] = nums.map(Number);
+    if (w) filter.width = w;
+    if (p) filter.profile = p;
+    if (r) filter.rim = r;
+  } else if (q) {
+    const re = new RegExp(escapeRegex(q), 'i');
+    filter.$or = [{ brand: re }, { model: re }, { code: re }];
+  }
+  res.json(await Tire.find(filter).sort({ updatedAt: -1 }).limit(200).lean());
+});
+
+router.post('/tires', async (req, res) => {
+  const b = req.body || {};
+  const data = tireFields(b);
+  if (!data.brand) return res.status(400).json({ error: 'Unesite proizvođača gume.' });
+  if (sizeMissing(data)) return res.status(400).json({ error: 'Unesite ispravnu dimenziju (širina, visina, promjer).' });
+  const code = text(b.code, 60) || 'G-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  if (await Tire.findOne({ code })) return res.status(409).json({ error: `Guma sa šifrom ${code} već postoji.` });
+  res.status(201).json(await Tire.create({ code, ...data }));
+});
+
+router.put('/tires/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'bad id' });
+  const data = tireFields(req.body || {});
+  for (const k of ['width', 'profile', 'rim']) {
+    if (k in data && !data[k]) return res.status(400).json({ error: 'Unesite ispravnu dimenziju (širina, visina, promjer).' });
+  }
+  const code = text(req.body?.code, 60);
+  if (code) {
+    const other = await Tire.findOne({ code });
+    if (other && String(other._id) !== req.params.id) return res.status(409).json({ error: `Guma sa šifrom ${code} već postoji.` });
+    data.code = code;
+  }
+  const tire = await Tire.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true }).lean();
+  if (!tire) return res.status(404).json({ error: 'Guma nije pronađena.' });
+  res.json(tire);
+});
+
+router.delete('/tires/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'bad id' });
+  const gone = await Tire.findByIdAndDelete(req.params.id);
+  if (!gone) return res.status(404).json({ error: 'Guma nije pronađena.' });
   res.json({ ok: true });
 });
 

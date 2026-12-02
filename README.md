@@ -59,6 +59,7 @@ Set `CORS_ORIGIN` and `TRUST_PROXY=1` in `server/.env` when hosted on Render/Rai
   (in `server/`), log out and in again. The **Admin** link appears in the header: `/admin`.
   - *Dijelovi*: add a part (cars it fits, category, name, manufacturer, part no., OEM numbers, price, in stock),
     change price/stock right in the list, edit or delete.
+  - *Gume*: add a tire (brand, model, size, season, load/speed index, XL, Run Flat, EU label, price, in stock), change price/stock in the list, edit, delete. The CSV import still works for whole price lists.
   - *Narudžbe*: all orders with customer details; change the status (Nova → Potvrđena → Poslana → Završena / Otkazana).
 - Parts added for a car show on that car's page in their category; parts with OEM numbers also show
   on every other car whose catalog OEM numbers match.

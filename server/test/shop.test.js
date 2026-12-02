@@ -8,6 +8,7 @@ const newId = () => (++n).toString(16).padStart(24, 'a');
 const get = (doc, path) => path.split('.').reduce((v, k) => (Array.isArray(v) ? v.map(x => x?.[k]).flat() : v?.[k]), doc);
 const match = (doc, f) =>
   Object.entries(f).every(([k, c]) => {
+    if (k === '$or') return c.some(sub => match(doc, sub));
     const v = get(doc, k);
     const vals = Array.isArray(v) ? v : [v];
     if (c instanceof RegExp) return vals.some(x => c.test(x));
@@ -58,6 +59,7 @@ const User = collection('users', { unique: ['email'] });
 const Order = collection('orders', { unique: ['number'] });
 
 let base, server;
+let adminB, kupacB; // logged-in browsers shared by the tests
 before(async () => {
   Object.assign(process.env, { SESSION_SECRET: 'test-secret', ADMIN_KEY: '' });
   const at = p => new URL(p, import.meta.url).href;
@@ -121,6 +123,7 @@ test('a forged or edited login cookie is ignored', async () => {
 test('customers cannot use the admin panel; the admin can add, change and delete parts', async () => {
   const kupac = browser();
   await kupac.call('POST', '/api/auth/register', { email: 'k3@test.ba', password: 'lozinka123' });
+  kupacB = kupac;
   assert.equal((await kupac.call('POST', '/api/admin/parts', { name: 'X' })).status, 403);
   assert.equal((await browser().call('GET', '/api/admin/parts')).status, 401);
   // registering can never make an admin
@@ -131,6 +134,7 @@ test('customers cannot use the admin panel; the admin can add, change and delete
   const admin = browser();
   await admin.call('POST', '/api/auth/register', { email: 'admin@test.ba', password: 'lozinka123' });
   User.rows.find(u => u.email === 'admin@test.ba').role = 'admin'; // what npm run make-admin does
+  adminB = admin;
   let p = await admin.call('POST', '/api/admin/parts', {
     name: 'Kočione pločice', brand: 'Bosch', group: 'kocnice', category: 'Kočnice', price: '45.5', inStock: true,
     oem: '1K0698151, 5K0 698 151', fits: [{ make: 'VW', model: 'Golf V', engine: '1.9 TDI', vehicleId: '500', modelId: '11', manufacturerId: '1' }],
@@ -155,6 +159,34 @@ test('customers cannot use the admin panel; the admin can add, change and delete
   assert.equal(Part.rows.length, 0);
 });
 
+test('the admin adds, changes, finds and deletes tires; customers cannot', async () => {
+  const admin = adminB;
+  assert.equal((await admin.call('POST', '/api/admin/tires', { brand: 'Sava', width: 205 })).status, 400);
+  const r = await admin.call('POST', '/api/admin/tires', {
+    brand: 'Sava', model: 'Eskimo HP2', width: '205', profile: '55', rim: '16', season: 'zimske', load: '91', speed: 'h', price: '129,5', inStock: true,
+  });
+  assert.equal(r.status, 201);
+  assert.match(r.data.code, /^G-/);
+  assert.equal(r.data.width, 205);
+  assert.equal(r.data.speed, 'H');
+  assert.equal(r.data.stock, 1);
+  const id = r.data._id;
+  assert.equal((await admin.call('GET', '/api/admin/tires?q=205/55 16')).data.length, 1);
+  assert.equal((await admin.call('GET', '/api/admin/tires?q=eskimo')).data.length, 1);
+  assert.equal((await admin.call('GET', '/api/admin/tires?q=195/65')).data.length, 0);
+  const u = await admin.call('PUT', '/api/admin/tires/' + id, { price: 119, inStock: false });
+  assert.equal(u.data.price, 119);
+  assert.equal(u.data.stock, 0);
+  assert.equal(u.data.model, 'Eskimo HP2');
+  assert.equal((await admin.call('PUT', '/api/admin/tires/' + id, { rim: 99 })).status, 400);
+
+  const kupac = kupacB;
+  assert.equal((await kupac.call('POST', '/api/admin/tires', { brand: 'X', width: 205, profile: 55, rim: 16 })).status, 403);
+  assert.equal((await kupac.call('DELETE', '/api/admin/tires/' + id)).status, 403);
+  assert.equal((await admin.call('DELETE', '/api/admin/tires/' + id)).status, 200);
+  assert.equal(Tire.rows.length, 0);
+});
+
 test('cart prices come from the database; orders are saved with them', async () => {
   const part = await Part.create({ partNo: 'HU 7008 z', name: 'Filter ulja', brand: 'Mann', price: 15, stock: 3 });
   const noPrice = await Part.create({ partNo: 'X-1', name: 'Dio bez cijene', price: 0 });
@@ -171,7 +203,8 @@ test('cart prices come from the database; orders are saved with them', async () 
   assert.deepEqual(quote.data.missing, [String(noPrice._id)]);
 
   const b = browser();
-  await b.call('POST', '/api/auth/register', { email: 'kupuje@test.ba', password: 'lozinka123' });
+  const reg = await b.call('POST', '/api/auth/register', { email: 'kupuje@test.ba', password: 'lozinka123' });
+  assert.equal(reg.status, 201);
   const customer = { name: 'Amer', phone: '061 123 456', address: 'Titova 1', city: 'Sarajevo' };
   const ok = items.slice(0, 2);
   assert.equal((await b.call('POST', '/api/orders', { items: ok, total: 430, customer: { ...customer, phone: 'abc' } })).status, 400);
@@ -190,8 +223,7 @@ test('cart prices come from the database; orders are saved with them', async () 
 });
 
 test('the admin sees orders and changes their status', async () => {
-  const admin = browser();
-  await admin.call('POST', '/api/auth/login', { email: 'admin@test.ba', password: 'lozinka123' });
+  const admin = adminB;
   const list = await admin.call('GET', '/api/admin/orders');
   assert.equal(list.data.length, 1);
   const id = list.data[0]._id;
