@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cat } from '../api.js';
+import Icon from './Icon.jsx';
 
 export default function CategoryBrowser({ vehicleId, onPickOem }) {
   const [groups, setGroups] = useState([]);
@@ -54,55 +55,65 @@ export default function CategoryBrowser({ vehicleId, onPickOem }) {
   if (!vehicleId) return null;
 
   return (
-    <section>
-      <h2>Kategorije dijelova</h2>
-      <input
-        className="search small"
-        value={filter}
-        onChange={e => setFilter(e.target.value)}
-        placeholder="Filtriraj kategorije i dijelove, npr. filter"
-      />
-      {loading && <p className="muted">Učitavam kategorije… (prvi put može potrajati)</p>}
+    <section className="browser">
+      <div className="section-head">
+        <h2>Dijelovi za odabrano vozilo</h2>
+        <div className="mini-search">
+          <Icon name="search" size={18} />
+          <input
+            value={filter}
+            onChange={e => setFilter(e.target.value)}
+            placeholder="Filtriraj, npr. filter ulja"
+          />
+        </div>
+      </div>
+
+      {loading && <div className="loading"><span className="spinner" /> Učitavam kategorije… (prvi put može potrajati)</div>}
       {error && <p className="error">{error}</p>}
 
       {selected && (
         <div className="panel">
-          <b>{selected.name}</b>
+          <div className="panel-head">
+            <b>{selected.name}</b>
+            <button className="link" onClick={() => setSelected(null)}>Zatvori</button>
+          </div>
           {oemLoading && <p className="muted">Učitavam OEM brojeve…</p>}
           {!oemLoading && oem && numbers.length === 0 && (
             <p className="muted">Nema OEM brojeva za ovaj dio u katalogu.</p>
           )}
           <div className="codes">
             {numbers.map(n => (
-              <button key={n} className="plate btn" title="Traži u našoj ponudi" onClick={() => onPickOem(n)}>
+              <button key={n} className="plate btn-plate" title="Traži u našoj ponudi" onClick={() => onPickOem(n)}>
                 {n}
               </button>
             ))}
           </div>
           {numbers.length > 0 && (
-            <p className="muted">Klikni na broj da vidiš imamo li taj dio u ponudi.</p>
+            <p className="muted small">Klikni na broj da vidiš imamo li taj dio u ponudi.</p>
           )}
         </div>
       )}
 
-      {shown.map(g => (
-        <details key={g.id} className="group" open={Boolean(f)}>
-          <summary>
-            {g.name} <span className="muted">({g.products.length})</span>
-          </summary>
-          <div className="chips">
-            {g.products.map(p => (
-              <button
-                key={p.id}
-                className={'chip' + (selected?.id === p.id ? ' on' : '')}
-                onClick={() => pick(p)}
-              >
-                {p.name}
-              </button>
-            ))}
-          </div>
-        </details>
-      ))}
+      <div className="groups">
+        {shown.map(g => (
+          <details key={g.id} className="group" open={Boolean(f)}>
+            <summary>
+              {g.name} <span className="count">{g.products.length}</span>
+            </summary>
+            <div className="chips">
+              {g.products.map(p => (
+                <button
+                  key={p.id}
+                  className={'chip' + (selected?.id === p.id ? ' on' : '')}
+                  onClick={() => pick(p)}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }
