@@ -33,6 +33,8 @@ Set `CORS_ORIGIN` and `TRUST_PROXY=1` in `server/.env` when hosted on Render/Rai
 | `npm run preload -- --plan` | show what is left to preload, without API calls |
 | `npm run probe -- "/path"` | try one API endpoint and print its structure |
 | `npm run usage` | where today's API calls went |
+| `npm run cached` | vehicles whose parts are already cached (free to open on the site) |
+| `npm run cached -- 12345` | how vehicle 12345's parts are sorted into the category cards |
 | `npm test` | server tests (no database or API key needed) |
 
 ## How API costs are kept low
