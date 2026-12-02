@@ -22,7 +22,7 @@ export async function usageToday() {
 async function liveCall(pathAndQuery) {
   const base = config.apiBaseUrl || (config.rapidHost && `https://${config.rapidHost}`);
   if (!config.rapidKey || !base) {
-    throw new Error('RAPIDAPI_KEY and RAPIDAPI_HOST (or API_BASE_URL) must be set in server/.env');
+    throw new Error('API_KEY and API_BASE_URL (or RAPIDAPI_KEY and RAPIDAPI_HOST) must be set in server/.env');
   }
 
   // reserve one call from today's budget; refuse if the budget is used up
@@ -39,7 +39,7 @@ async function liveCall(pathAndQuery) {
   }
 
   const headers = { [config.apiKeyHeader]: config.rapidKey };
-  if (config.rapidHost) headers['x-rapidapi-host'] = config.rapidHost;
+  if (!config.apiBaseUrl && config.rapidHost) headers['x-rapidapi-host'] = config.rapidHost; // RapidAPI only
 
   let res;
   try {

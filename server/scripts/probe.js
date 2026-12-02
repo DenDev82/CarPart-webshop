@@ -1,6 +1,7 @@
 // Try any RapidAPI endpoint once and see what it returns.
 // Usage (from the server folder):
 //   npm run probe -- "/manufacturers/list/type-id/1"
+//   npm run probe -- "/manufacturers/list/type-id/1" --fresh   (ignore the cache, really call the API)
 // The answer is cached in MongoDB (so running it again is free),
 // saved in full to data/raw/, and its structure is printed here.
 import fs from 'fs';
@@ -10,6 +11,7 @@ import { config } from '../config.js';
 import { cachedCall, usageToday } from '../services/catalogApi.js';
 
 const apiPath = process.argv[2];
+const FRESH = process.argv.includes('--fresh');
 if (!apiPath || !apiPath.startsWith('/')) {
   console.error('Use: npm run probe -- "/path/from/rapidapi/snippet"');
   process.exit(1);
@@ -37,7 +39,9 @@ function shape(value, depth = 0) {
 
 await mongoose.connect(config.mongoUri);
 try {
-  const data = await cachedCall(apiPath);
+  // maxAgeDays 0 = the cached copy is always "too old", so the API is really called
+  const data = await cachedCall(apiPath, FRESH ? 0 : 30);
+  console.log(FRESH ? '(fresh answer from the API)\n' : '(from cache if it was there, else from the API)\n');
 
   const dir = path.resolve('../data/raw');
   fs.mkdirSync(dir, { recursive: true });
