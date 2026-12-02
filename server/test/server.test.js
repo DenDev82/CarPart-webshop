@@ -151,6 +151,26 @@ test('parts search ignores tricks and very long text', async () => {
   assert.equal(lastFind.searchKey.source.length, 50);
 });
 
+test('parts by OEM: normalized, whole numbers only, bad input ignored', async () => {
+  const r = await fetch(base + '/api/parts/by-oem', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ numbers: ['1K0 698-151', 'x', { $ne: 1 }, 42] }),
+  });
+  assert.equal(r.status, 200);
+  const re = lastFind.searchKey;
+  assert.ok(re.test('hu7008z|mann|filter|1k0698151'));
+  assert.ok(re.test('1k0698151|bosch'));
+  assert.ok(!re.test('mann|1k0698151a'), 'must not match a longer number');
+  assert.ok(!re.test('mann|x'), 'too-short numbers are ignored');
+});
+
+test('parts by OEM: empty list returns nothing without a query', async () => {
+  lastFind = null;
+  const r = await fetch(base + '/api/parts/by-oem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  assert.deepEqual(await r.json(), []);
+  assert.equal(lastFind, null);
+});
+
 test('admin: key required, delete uses the id correctly', async () => {
   const id = '665f1c2b9a1e4b0012345678';
   assert.equal((await del('/api/admin/parts/' + id)).status, 401);
