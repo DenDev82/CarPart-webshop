@@ -50,6 +50,12 @@ const Part = {
   aggregate: async () => [],
 };
 
+let lastTireFind = null;
+const Tire = {
+  find: f => { lastTireFind = f; return { sort: () => ({ limit: () => ({ lean: async () => [] }) }) }; },
+  aggregate: async () => [{ _id: { width: 205, profile: 55, rim: 16 }, count: 3, inStock: 2 }, { _id: { width: null }, count: 1, inStock: 0 }],
+};
+
 let base;
 let server;
 before(async () => {
@@ -68,6 +74,7 @@ before(async () => {
   mock.module(at('../models/Part.js'), {
     namedExports: { Part, norm: s => String(s ?? '').toLowerCase().replace(/[\s\-_./]/g, '') },
   });
+  mock.module(at('../models/Tire.js'), { namedExports: { Tire } });
   const { app } = await import('../app.js');
   server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
@@ -178,6 +185,15 @@ test('admin: key required, delete uses the id correctly', async () => {
   assert.equal((await del('/api/admin/parts/not-an-id', { 'x-admin-key': 'secret' })).status, 400);
   assert.equal((await del('/api/admin/parts/' + id, { 'x-admin-key': 'secret' })).status, 200);
   assert.equal(deletedId, id);
+});
+
+test('tires: size filter from the address, junk ignored', async () => {
+  assert.equal((await get('/api/tires?w=205&p=55&r=16')).status, 200);
+  assert.deepEqual(lastTireFind, { width: 205, profile: 55, rim: 16 });
+  await get('/api/tires?w[$ne]=1&p=abc&r=99');
+  assert.deepEqual(lastTireFind, {});
+  const sizes = await (await get('/api/tires/sizes')).json();
+  assert.deepEqual(sizes, [{ width: 205, profile: 55, rim: 16, count: 3, inStock: 2 }]);
 });
 
 test('unknown API paths give 404', async () => {

@@ -30,7 +30,7 @@ export default function Parts({ params }) {
       <aside className="side">
         <h4>Kategorije</h4>
         <a href={href('dijelovi', { q })} className={!kat ? 'active' : ''}>Sve kategorije</a>
-        {CATEGORIES.map(c => (
+        {CATEGORIES.filter(c => !c.page).map(c => (
           <a key={c.key} href={href('dijelovi', { q, kat: c.key })} className={kat === c.key ? 'active' : ''}>
             <Icon name={c.icon} size={18} /> {c.name}
           </a>

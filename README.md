@@ -29,6 +29,7 @@ Set `CORS_ORIGIN` and `TRUST_PROXY=1` in `server/.env` when hosted on Render/Rai
 | Command | What it does |
 |---|---|
 | `npm run import -- ../data/roster.csv` | load the shop's own parts (prices, stock) from CSV |
+| `npm run import-tires -- templates/tires-template.csv` | load tires from a supplier price list (CSV with `,` or `;`); columns in `server/templates/tires-template.csv`, also reads Bosnian headers (sifra, proizvodjac, dimenzija, sezona, cijena, stanje) |
 | `npm run preload` | cache popular makes → models → engines (see `preloadList.js`) |
 | `npm run preload -- --plan` | show what is left to preload, without API calls |
 | `npm run probe -- "/path"` | try one API endpoint and print its structure |

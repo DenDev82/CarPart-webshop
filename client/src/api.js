@@ -17,6 +17,10 @@ export const getParts = params => get('/api/parts?' + qs(params));
 // the catalog (from the catalog API via your server): manufacturers, models, engines, products, oem
 export const cat = (level, params = {}) => get(`/api/catalog/${level}?` + qs(params));
 
+// tires: getTires({ w: 205, p: 55, r: 16 }), and the sizes we have
+export const getTires = params => get('/api/tires?' + qs(params));
+export const getTireSizes = () => get('/api/tires/sizes');
+
 // which of the shop's own parts match these OEM numbers (for the vehicle page)
 export const getPartsByOem = async numbers => {
   const r = await fetch('/api/parts/by-oem', {

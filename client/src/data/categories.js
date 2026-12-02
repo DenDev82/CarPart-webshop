@@ -1,8 +1,10 @@
 // Main part categories shown as tiles.
 //  key:  must match the "category" column in data/roster.csv (used for filtering)
+//  page: opens its own page instead of the parts list (tires)
 //  img:  path to a real photo later (put files in client/public/img/), null = placeholder
 export const CATEGORIES = [
   { key: 'Filteri', name: 'Filteri', icon: 'filter', img: null, note: 'Ulja, zraka, goriva, kabine' },
+  { key: 'gume', page: 'gume', name: 'Gume', icon: 'tire', img: null, note: 'Ljetne, zimske, cjelogodišnje' },
   { key: 'Kočnice', name: 'Kočnice', icon: 'brake', img: null, note: 'Diskovi, pločice, čeljusti' },
   { key: 'Motor', name: 'Motor', icon: 'engine', img: null, note: 'Zupčasti remen, pumpe, brtve' },
   { key: 'Ovjes', name: 'Ovjes i upravljanje', icon: 'spring', img: null, note: 'Amortizeri, opruge, spone' },

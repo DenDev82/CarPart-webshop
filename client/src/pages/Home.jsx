@@ -32,12 +32,17 @@ function HeroCar() {
   );
 }
 
-export default function Home({ vehicle, setVehicle }) {
+export default function Home({ vehicle, setVehicle, clearVehicle }) {
   const results = useRef(null);
 
   // when an engine is chosen, scroll down to its parts
+  // (not for the car remembered from the last visit: the page shouldn't jump on load)
+  const shownId = useRef(vehicle.vehicleId);
   useEffect(() => {
-    if (vehicle.vehicleId) results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (vehicle.vehicleId && vehicle.vehicleId !== shownId.current) {
+      results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    shownId.current = vehicle.vehicleId;
   }, [vehicle.vehicleId]);
 
   return (
@@ -64,6 +69,12 @@ export default function Home({ vehicle, setVehicle }) {
           <div className="hero-card">
             <h2><Icon name="car" /> Pronađi dijelove za svoje vozilo</h2>
             <VehiclePicker value={vehicle} onChange={setVehicle} />
+            {vehicle.vehicleId && (
+              <p className="saved-car">
+                <Icon name="check" size={18} /> Zapamtili smo vaše vozilo.
+                <button className="link" onClick={clearVehicle}>Odaberi drugo</button>
+              </p>
+            )}
             <p className="muted small">
               Ne znate tačan motor? <a href={href('vin')}>Pošaljite broj šasije (VIN)</a> i mi ćemo pronaći dio.
             </p>

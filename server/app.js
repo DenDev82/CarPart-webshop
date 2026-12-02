@@ -7,6 +7,7 @@ import { config } from './config.js';
 import partsRoutes from './routes/parts.js';
 import adminRoutes from './routes/admin.js';
 import catalogRoutes from './routes/catalog.js';
+import tireRoutes from './routes/tires.js';
 import { limitMiddleware } from './services/rateLimit.js';
 
 export const app = express();
@@ -23,6 +24,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use('/api', limitMiddleware({ max: 120, windowMs: 60 * 1000, message: 'Previše zahtjeva, usporite.' }));
 
 app.use('/api', partsRoutes);
+app.use('/api', tireRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/catalog', catalogRoutes);
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
