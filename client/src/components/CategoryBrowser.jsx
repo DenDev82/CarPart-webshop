@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getPartsByOem } from '../api.js';
+import { getPartsByOem, getPartsByVehicle } from '../api.js';
 import { useCatalog } from '../useCatalog.js';
-import { groupParts, normText, normNo } from '../data/partGroups.js';
+import { groupParts, normText, normNo, PART_GROUPS } from '../data/partGroups.js';
 import { load, save } from '../storage.js';
 import Icon from './Icon.jsx';
 import Placeholder from './Placeholder.jsx';
@@ -36,13 +36,36 @@ function useShopMatches(numbers) {
   }, [ready, res.parts, key]);
 }
 
+// parts with this car in their "fits" list (added in the admin panel)
+function useAddedParts(vehicleId) {
+  const [res, setRes] = useState({ vehicleId: null, parts: [] });
+  useEffect(() => {
+    if (!vehicleId) return;
+    let current = true;
+    getPartsByVehicle(vehicleId)
+      .then(parts => current && setRes({ vehicleId, parts }))
+      .catch(() => current && setRes({ vehicleId, parts: [] }));
+    return () => { current = false; };
+  }, [vehicleId]);
+  return res.vehicleId === vehicleId ? res.parts : [];
+}
+
 // Parts for the chosen vehicle.
 //  1) main categories as cards
 //  2) one category open: categories + part types on the left, the parts list on the right
 // The parent renders this with key={vehicleId}, so choosing another vehicle starts fresh.
 export default function CategoryBrowser({ vehicleId, vehicleLabel, onPickOem }) {
   const products = useCatalog('products', { vehicleId }, Boolean(vehicleId));
-  const groups = useMemo(() => groupParts(products.data), [products.data]);
+  const added = useAddedParts(vehicleId); // parts the admin added for exactly this car
+
+  // the catalog's groups, plus groups that only have admin-added parts
+  const groups = useMemo(() => {
+    const list = groupParts(products.data);
+    for (const g of PART_GROUPS) {
+      if (!list.some(x => x.key === g.key) && added.some(p => p.group === g.key)) list.push({ ...g, products: [] });
+    }
+    return list;
+  }, [products.data, added]);
 
   // the open category is remembered for this car, so a page reload brings you back to it
   const [remembered] = useState(() => {
@@ -103,6 +126,15 @@ export default function CategoryBrowser({ vehicleId, vehicleLabel, onPickOem }) 
         }
       }
       if (!found) ask.push({ product: p, numbers });
+    }
+    // parts the admin added for this car: the whole category, or the ones named like the chosen part type
+    const pname = product && normText(product.name);
+    for (const part of added) {
+      if (part.group !== open.key) continue;
+      const n = normText(part.name);
+      if (pname && !n.includes(pname) && !pname.includes(n)) continue;
+      if (f && !n.includes(f)) continue;
+      if (!ours.has(part._id)) ours.set(part._id, { part, numbers: part.oem || [] });
     }
     const rank = r => (r.part.stock > 0 ? 0 : 1) + (r.part.price > 0 ? 0 : 2);
     return { ours: [...ours.values()].sort((a, b) => rank(a) - rank(b)), ask };
@@ -205,7 +237,10 @@ export default function CategoryBrowser({ vehicleId, vehicleLabel, onPickOem }) 
                 <Placeholder img={g.img} icon={g.icon} label={g.name} className="pg-img" />
               </div>
               <div className="pg-foot">
-                <span className="muted small">{g.products.length} {g.products.length === 1 ? 'dio' : 'dijelova'}</span>
+                <span className="muted small">
+                  {g.products.length} {g.products.length === 1 ? 'dio' : 'dijelova'}
+                  {added.some(p => p.group === g.key) && <b className="ok"> · imamo u ponudi</b>}
+                </span>
                 <button className="btn btn-outline" onClick={() => openCategory(g.key)}>Pogledaj više</button>
               </div>
             </article>

@@ -1,6 +1,7 @@
 import Icon from './Icon.jsx';
 import Placeholder from './Placeholder.jsx';
 import { waLink } from '../data/shop.js';
+import AddToCart from './AddToCart.jsx';
 
 // One row in the vehicle's parts list.
 //  part:     one of the shop's own parts (has price, stock, brand)  -> "Kupi"
@@ -13,9 +14,7 @@ export default function PartRow({ part, product, numbers = [], icon, vehicle, on
     const inStock = part.stock > 0;
     const hasPrice = part.price > 0;
     const shown = numbers.length ? numbers : part.oem || [];
-    const msg = hasPrice
-      ? `Pozdrav, želim naručiti: ${part.name} ${part.brand || ''} (${part.partNo})${forCar}, cijena ${part.price.toFixed(2)} KM. Plaćanje pouzećem.`
-      : `Pozdrav, zanima me cijena: ${part.name} ${part.brand || ''} (${part.partNo})${forCar}.`;
+    const msg = `Pozdrav, zanima me cijena: ${part.name} ${part.brand || ''} (${part.partNo})${forCar}.`;
     return (
       <article className="prow">
         <Placeholder img={part.img} icon={icon} label={part.name} className="prow-img" />
@@ -32,9 +31,13 @@ export default function PartRow({ part, product, numbers = [], icon, vehicle, on
           <div className="price">
             {hasPrice ? <>{part.price.toFixed(2)} <small>KM</small></> : <span className="price-ask">Upit za cijenu</span>}
           </div>
-          <a className={'btn btn-sm ' + (hasPrice ? 'btn-yellow' : 'btn-blue')} href={waLink(msg)}>
-            <Icon name="chat" size={18} /> {hasPrice ? 'Kupi' : 'Pošalji upit'}
-          </a>
+          {hasPrice ? (
+            <AddToCart kind="part" thing={part} />
+          ) : (
+            <a className="btn btn-sm btn-blue" href={waLink(msg)}>
+              <Icon name="chat" size={18} /> Pošalji upit
+            </a>
+          )}
         </div>
       </article>
     );

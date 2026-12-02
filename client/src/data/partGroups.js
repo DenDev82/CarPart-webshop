@@ -90,6 +90,13 @@ export const DISPLAY_ORDER = [
   'paljenje', 'ispuh', 'upravljanje', 'gorivo', 'klima', 'rasvjeta', 'brisaci', 'karoserija', 'ostalo',
 ];
 
+// which shop category tile (data/categories.js) each group belongs to, for parts the admin adds
+export const GROUP_TILE = {
+  ulja: 'Ulja', filteri: 'Filteri', kvacilo: 'Kvačilo', kocnice: 'Kočnice', remenje: 'Motor', paljenje: 'Elektrika',
+  ispuh: 'Ispuh', ovjes: 'Ovjes', upravljanje: 'Ovjes', klima: 'Hlađenje', hladjenje: 'Hlađenje', gorivo: 'Motor',
+  elektrika: 'Elektrika', rasvjeta: 'Rasvjeta', brisaci: 'Brisači', karoserija: 'Karoserija', motor: 'Motor',
+};
+
 // everything that matched no group
 export const OTHER_GROUP = { key: 'ostalo', name: 'Ostali dijelovi', icon: 'wrench', img: null, words: [] };
 

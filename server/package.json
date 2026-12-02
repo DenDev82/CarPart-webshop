@@ -6,6 +6,7 @@
     "start": "node index.js",
     "import": "node scripts/import-roster.js",
     "import-tires": "node scripts/import-tires.js",
+    "make-admin": "node scripts/make-admin.js",
     "probe": "node scripts/probe.js",
     "preload": "node scripts/preload.js",
     "usage": "node scripts/usage.js",

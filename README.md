@@ -30,6 +30,7 @@ Set `CORS_ORIGIN` and `TRUST_PROXY=1` in `server/.env` when hosted on Render/Rai
 |---|---|
 | `npm run import -- ../data/roster.csv` | load the shop's own parts (prices, stock) from CSV |
 | `npm run import-tires -- templates/tires-template.csv` | load tires from a supplier price list (CSV with `,` or `;`); columns in `server/templates/tires-template.csv`, also reads Bosnian headers (sifra, proizvodjac, dimenzija, sezona, cijena, stanje) |
+| `npm run make-admin -- you@email.com` | make a registered account the shop admin (`--remove` to undo) |
 | `npm run preload` | cache popular makes → models → engines (see `preloadList.js`) |
 | `npm run preload -- --plan` | show what is left to preload, without API calls |
 | `npm run probe -- "/path"` | try one API endpoint and print its structure |
@@ -46,3 +47,18 @@ Set `CORS_ORIGIN` and `TRUST_PROXY=1` in `server/.env` when hosted on Render/Rai
 - The whole server never makes more than `RAPIDAPI_DAILY_LIMIT` calls per day.
 - If the API is down or the limit is reached, an older cached copy is shown.
 - The same request arriving twice at once is sent to the API only once.
+
+## Cart, accounts and admin
+
+- **Cart** is kept in the visitor's browser. At checkout the server re-reads every price from the
+  database (the browser's prices are never trusted) and saves the order. Payment: cash on delivery
+  (`payment: 'pouzece'`); card payments (Monri) can be added later as `payment: 'kartica'`.
+- **Accounts**: anyone can register at `/racun`; ordering also works without an account.
+  Passwords are stored as salted scrypt hashes; the login is an httpOnly cookie signed with `SESSION_SECRET`.
+- **Admin**: register your own account on the site, then run `npm run make-admin -- you@email.com`
+  (in `server/`), log out and in again. The **Admin** link appears in the header: `/admin`.
+  - *Dijelovi*: add a part (cars it fits, category, name, manufacturer, part no., OEM numbers, price, in stock),
+    change price/stock right in the list, edit or delete.
+  - *Narudžbe*: all orders with customer details; change the status (Nova → Potvrđena → Poslana → Završena / Otkazana).
+- Parts added for a car show on that car's page in their category; parts with OEM numbers also show
+  on every other car whose catalog OEM numbers match.

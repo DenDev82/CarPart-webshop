@@ -6,6 +6,10 @@ import Parts from './pages/Parts.jsx';
 import { Categories, About, Faq, Contact } from './pages/InfoPages.jsx';
 import Vin from './pages/Vin.jsx';
 import Tires from './pages/Tires.jsx';
+import Cart from './pages/Cart.jsx';
+import Checkout from './pages/Checkout.jsx';
+import Account from './pages/Account.jsx';
+import Admin from './pages/Admin.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { useRoute } from './router.js';
 import { CATEGORIES } from './data/categories.js';
@@ -22,6 +26,10 @@ const TITLES = {
   kontakt: 'Kontakt',
   vin: 'Pretraga po broju šasije (VIN)',
   gume: 'Gume',
+  korpa: 'Korpa',
+  narudzba: 'Narudžba',
+  racun: 'Moj račun',
+  admin: 'Admin',
 };
 
 const NO_VEHICLE = { manufacturerId: '', modelId: '', vehicleId: '', label: '' };
@@ -57,6 +65,10 @@ export default function App() {
   else if (page === 'kontakt') content = <Contact />;
   else if (page === 'vin') content = <Vin />;
   else if (page === 'gume') content = <Tires params={params} />;
+  else if (page === 'korpa') content = <Cart />;
+  else if (page === 'narudzba') content = <Checkout />;
+  else if (page === 'racun') content = <Account params={params} />;
+  else if (page === 'admin') content = <Admin params={params} />;
   else if (page === '') content = <Home vehicle={vehicle} setVehicle={setVehicle} clearVehicle={() => setVehicle(NO_VEHICLE)} />;
   else content = <NotFound />;
 
