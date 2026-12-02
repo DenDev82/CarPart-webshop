@@ -56,7 +56,16 @@ export default function VehiclePicker({ value, onChange }) {
         <select
           value={vehicleId}
           disabled={!modelId}
-          onChange={e => onChange({ manufacturerId, modelId, vehicleId: e.target.value })}
+          onChange={e => {
+            // a readable name for the chosen car, e.g. "VW Golf VI 1.6 TDI 77 kW"
+            const make = makes.data.find(m => String(m.id) === String(manufacturerId));
+            const model = models.data.find(m => String(m.id) === String(modelId));
+            const engine = engines.data.find(x => String(x.id) === e.target.value);
+            const label = [make?.name, model?.name, engine?.name, engine?.kw && `${engine.kw} kW`]
+              .filter(Boolean)
+              .join(' ');
+            onChange({ manufacturerId, modelId, vehicleId: e.target.value, label });
+          }}
           aria-label="Motor"
         >
           <option value="">{engines.loading ? 'Učitavam…' : 'Odaberi motor'}</option>

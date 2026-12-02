@@ -83,7 +83,7 @@ export default function Home({ vehicle, setVehicle }) {
       </section>
 
       <div ref={results} className="wrap scroll-target">
-        <CategoryBrowser key={vehicle.vehicleId} vehicleId={vehicle.vehicleId} onPickOem={n => go('dijelovi', { q: n })} />
+        <CategoryBrowser key={vehicle.vehicleId} vehicleId={vehicle.vehicleId} vehicleLabel={vehicle.label} onPickOem={n => go('dijelovi', { q: n })} />
       </div>
 
       <section className="wrap section">

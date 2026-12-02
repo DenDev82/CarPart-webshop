@@ -103,6 +103,9 @@ export const normText = s =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
+// part/OEM numbers compared without spaces, dashes, dots: "1K0 698-151" -> "1k0698151"
+export const normNo = s => String(s ?? '').toLowerCase().replace(/[\s\-_./]/g, '');
+
 // does the text contain a word that STARTS with `w`? ("kocione plocice" contains "plocic")
 const has = (text, w) => (' ' + text).includes(' ' + w);
 

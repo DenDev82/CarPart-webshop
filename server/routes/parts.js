@@ -49,4 +49,20 @@ router.get('/parts', async (req, res) => {
   res.json(parts);
 });
 
+// Which of OUR parts match these OEM numbers? Used on the vehicle page.
+// POST /api/parts/by-oem  { "numbers": ["1K0698151", "5K0 698 151 A", ...] }  (max 300)
+// Matches OEM numbers, cross numbers and part numbers, ignoring spaces, dashes and dots.
+router.post('/parts/by-oem', async (req, res) => {
+  const list = Array.isArray(req.body?.numbers) ? req.body.numbers : [];
+  const numbers = [...new Set(list.filter(n => typeof n === 'string').map(norm))]
+    .filter(n => n.length >= 3 && n.length <= 40)
+    .slice(0, 300);
+  if (!numbers.length) return res.json([]);
+
+  // searchKey is "partno|brand|name|oem1|oem2|cross1..." (all normalized): match whole entries only
+  const re = new RegExp('(^|\\|)(' + numbers.map(escapeRegex).join('|') + ')(\\||$)');
+  const parts = await Part.find({ searchKey: re }).sort({ stock: -1, price: 1 }).limit(300).lean();
+  res.json(parts);
+});
+
 export default router;
