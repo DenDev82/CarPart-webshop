@@ -57,8 +57,8 @@ export default function Header({ page, q = '' }) {
               {label}
             </a>
           ))}
-          <a className="nav-cta" href="#/">
-            <Icon name="car" size={18} /> Pronađi po vozilu
+          <a className={'nav-cta' + (page === 'vin' ? ' active' : '')} href={href('vin')}>
+            <Icon name="vin" size={18} /> Pretraži po broju šasije (VIN)
           </a>
         </div>
       </nav>

@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx';
 import CategoryTiles from '../components/CategoryTiles.jsx';
 import { SHOP, waLink, telLink } from '../data/shop.js';
 
-function PageHead({ title, text }) {
+export function PageHead({ title, text }) {
   return (
     <section className="page-hero">
       <div className="wrap">

@@ -386,6 +386,47 @@ a.ccard:hover { transform: translateY(-3px); }
   border: 2px dashed var(--sky);
 }
 
+/* ===== VIN page ===== */
+.vin-page { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.vin-input { font: 700 20px/1.2 ui-monospace, 'Consolas', monospace !important; letter-spacing: 0.12em; text-transform: uppercase; }
+.vin-input.good { border-color: var(--ok) !important; }
+.vin-input.bad { border-color: var(--bad) !important; }
+.vin-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-weight: 500; color: var(--mut); }
+.vin-meta .ok { color: var(--ok); display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.field-error { color: var(--bad); font-weight: 600; font-size: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.preview { background: var(--bg); border: 1px dashed var(--sky); border-radius: 10px; padding: 12px 14px; }
+.preview-head { display: flex; justify-content: space-between; align-items: center; color: var(--navy); }
+.preview-head .link { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; font-size: 14px; }
+.preview pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; font: 500 14px/1.5 'Barlow', sans-serif; color: var(--ink); }
+.send-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.inquiry .send-row .btn { align-self: auto; }
+.btn-wa { background: #1fae5b; color: #fff; }
+.btn-wa:hover { background: #17964d; }
+.btn-viber { background: #7360f2; color: #fff; }
+.btn-viber:hover { background: #5f4bdc; }
+.vin-side { display: flex; flex-direction: column; gap: 16px; }
+.vin-card { background: var(--navy); color: #fff; border-radius: 16px; padding: 24px; }
+.vin-card h3, .why h3 { display: flex; align-items: center; gap: 8px; font-size: 24px; text-transform: uppercase; margin-bottom: 14px; }
+.vin-card h3 .icon { color: var(--yellow); }
+.where { list-style: none; counter-reset: w; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.where li { counter-increment: w; position: relative; padding-left: 44px; }
+.where li::before {
+  content: counter(w); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 8px;
+  display: grid; place-items: center; background: var(--yellow); color: var(--navy); font: 800 18px var(--head);
+}
+.where b { display: block; }
+.where span { color: #c9d4f2; font-size: 15px; }
+.vin-sample { margin-top: 18px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 12px 14px; }
+.vin-sample span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8f9cc7; }
+.vin-sample code { display: inline-block; margin-top: 6px; background: var(--yellow); color: var(--navy); padding: 6px 10px; border-radius: 6px; font: 700 16px ui-monospace, 'Consolas', monospace; letter-spacing: 0.06em; }
+.why { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 22px 24px; border-left: 6px solid var(--yellow); }
+.why h3 { color: var(--navy); }
+.why ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.why li { display: flex; gap: 10px; color: var(--mut); }
+.why .icon { color: var(--blue); margin-top: 2px; }
+.nav .nav-cta.active { background: var(--yellow); color: var(--navy); }
+
 /* ===== footer ===== */
 .site-footer { background: var(--navy); color: #c9d4f2; border-top: 6px solid var(--yellow); }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1.2fr; gap: 32px; padding-top: 48px; padding-bottom: 40px; }
@@ -413,7 +454,7 @@ a.ccard:hover { transform: translateY(-3px); }
   .side { position: static; display: flex; gap: 6px; overflow-x: auto; padding: 8px; }
   .side h4 { display: none; }
   .side a { white-space: nowrap; flex-shrink: 0; }
-  .about, .contact-grid { grid-template-columns: 1fr; }
+  .about, .contact-grid, .vin-page { grid-template-columns: 1fr; }
   .contact-cards { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -452,4 +493,7 @@ a.ccard:hover { transform: translateY(-3px); }
   .contact-cards { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .card-foot { flex-wrap: wrap; }
+  .two { grid-template-columns: 1fr; }
+  .send-row .btn { flex: 1; }
+  .vin-input { font-size: 17px !important; letter-spacing: 0.06em; }
 }

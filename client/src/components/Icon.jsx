@@ -13,6 +13,9 @@ const PATHS = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  vin: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 10h4M7 14h10M15 10h2" /></>,
+  copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>,
+  check: <path d="m5 12 5 5L20 7" />,
   car: <><path d="M3 16v-3l2-5h14l2 5v3" /><path d="M3 16h18" /><circle cx="7" cy="16.5" r="2" /><circle cx="17" cy="16.5" r="2" /></>,
   // part categories
   filter: <><path d="M4 5h16l-6 7v6l-4 2v-8Z" /></>,

@@ -65,7 +65,7 @@ export default function Home({ vehicle, setVehicle }) {
             <h2><Icon name="car" /> Pronađi dijelove za svoje vozilo</h2>
             <VehiclePicker value={vehicle} onChange={setVehicle} />
             <p className="muted small">
-              Ne znate tačan motor? <a href={waLink('Pozdrav, šaljem broj šasije (VIN): ')}>Pošaljite broj šasije</a> i mi ćemo pronaći dio.
+              Ne znate tačan motor? <a href={href('vin')}>Pošaljite broj šasije (VIN)</a> i mi ćemo pronaći dio.
             </p>
           </div>
         </div>

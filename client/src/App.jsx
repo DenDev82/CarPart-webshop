@@ -4,6 +4,7 @@ import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import Parts from './pages/Parts.jsx';
 import { Categories, About, Faq, Contact } from './pages/InfoPages.jsx';
+import Vin from './pages/Vin.jsx';
 import { useRoute } from './router.js';
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
   else if (page === 'o-nama') content = <About />;
   else if (page === 'faq') content = <Faq />;
   else if (page === 'kontakt') content = <Contact />;
+  else if (page === 'vin') content = <Vin />;
   else content = <Home vehicle={vehicle} setVehicle={setVehicle} />;
 
   return (
