@@ -17,7 +17,7 @@ export default function Footer() {
         </div>
         <div>
           <h4>Navigacija</h4>
-          <a href="#/">Početna</a>
+          <a href="/">Početna</a>
           {NAV.map(([p, label]) => <a key={p} href={href(p)}>{label}</a>)}
         </div>
         <div>

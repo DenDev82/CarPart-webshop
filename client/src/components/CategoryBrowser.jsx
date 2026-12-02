@@ -1,26 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cat } from '../api.js';
+import { useCatalog } from '../useCatalog.js';
 import Icon from './Icon.jsx';
 
+// The parent renders this with key={vehicleId}, so choosing another vehicle starts fresh.
 export default function CategoryBrowser({ vehicleId, onPickOem }) {
-  const [groups, setGroups] = useState([]);
+  const products = useCatalog('products', { vehicleId }, Boolean(vehicleId));
+  const groups = products.data;
+  const loading = products.loading;
   const [oem, setOem] = useState(null);
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState('');
-  const [loading, setLoading] = useState(false);
   const [oemLoading, setOemLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  // new vehicle chosen: reset and load its categories and products
-  useEffect(() => {
-    setGroups([]); setOem(null); setSelected(null); setFilter(''); setError('');
-    if (!vehicleId) return;
-    setLoading(true);
-    cat('products', { vehicleId })
-      .then(setGroups)
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [vehicleId]);
+  const [oemError, setOemError] = useState('');
+  const error = products.error || oemError;
 
   // OEM numbers are loaded once per vehicle, only when you click a product
   const pick = async product => {
@@ -30,7 +23,7 @@ export default function CategoryBrowser({ vehicleId, onPickOem }) {
     try {
       setOem(await cat('oem', { vehicleId }));
     } catch (e) {
-      setError('OEM brojevi trenutno nisu dostupni: ' + e.message);
+      setOemError('OEM brojevi trenutno nisu dostupni: ' + e.message);
       setOem([]); // stops it from retrying on every click
     } finally {
       setOemLoading(false);

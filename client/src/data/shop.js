@@ -19,7 +19,7 @@ export const SHOP = {
 export const waLink = text =>
   SHOP.whatsapp
     ? `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`
-    : '#/kontakt';
+    : '/kontakt';
 
 export const telLink = 'tel:' + SHOP.phone.replace(/[^\d+]/g, '');
 

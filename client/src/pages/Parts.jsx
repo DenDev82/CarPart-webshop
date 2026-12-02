@@ -38,7 +38,7 @@ export default function Parts({ params }) {
       </aside>
 
       <section>
-        <div className="crumbs"><a href="#/">Početna</a> / Svi dijelovi{catName && ` / ${catName}`}</div>
+        <div className="crumbs"><a href="/">Početna</a> / Svi dijelovi{catName && ` / ${catName}`}</div>
         <div className="section-head">
           <h1 className="page-title">{title}</h1>
           {!loading && <span className="muted">{parts.length} {parts.length === 1 ? 'dio' : 'dijelova'} u ponudi</span>}

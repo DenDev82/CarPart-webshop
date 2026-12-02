@@ -8,6 +8,11 @@ const byName = (a, b) => String(a.name ?? a.text).localeCompare(String(b.name ??
 const uniq = list => [...new Map(list.map(x => [x.id, x])).values()];
 
 // category tree: { "100001": { text, children: {...} or [] } }  ->  [{ id, text, children: [...] }]
+// where each kind of id comes from
+const FROM_MAKES = { param: 'manufacturerId', key: '/manufacturers/list', field: 'manufacturers.manufacturerId' };
+const FROM_MODELS = { param: 'modelId', key: '/models/list', field: 'models.modelId' };
+const FROM_ENGINES = { param: 'vehicleId', key: '/types/', field: 'modelTypes.vehicleId' };
+
 const tree = obj =>
   Object.entries(Array.isArray(obj) || !obj ? {} : obj)
     .map(([id, n]) => ({ id: Number(id), text: n.text, children: tree(n.children) }))
@@ -16,6 +21,8 @@ const tree = obj =>
 // {placeholders} in a path are filled from the query string the website sends.
 // listKey  = the endpoint is paged; this is the name of the array in the response.
 // maxPages = stop after this many pages (saves your API quota).
+// parent   = where the id must already be known from (a cached list). Ids nobody has
+//            seen in a cached list are refused, so made-up ids never cost an API call.
 export const LEVELS = {
   manufacturers: {
     path: '/manufacturers/list/type-id/1',
@@ -24,6 +31,7 @@ export const LEVELS = {
   },
 
   models: {
+    parent: FROM_MAKES,
     path: `/models/list/type-id/1/manufacturer-id/{manufacturerId}/lang-id/${LANG}/country-filter-id/63`,
     listKey: 'models',
     transform: items =>
@@ -33,6 +41,7 @@ export const LEVELS = {
   },
 
   engines: {
+    parent: FROM_MODELS,
     path: `/types/type-id/1/list-vehicles-types/{modelId}/lang-id/${LANG}/country-filter-id/63`,
     listKey: 'modelTypes',
     transform: items =>
@@ -53,12 +62,14 @@ export const LEVELS = {
   },
 
   categories: {
+    parent: FROM_ENGINES,
     path: `/category/type-id/1/products-groups-variant-3/{vehicleId}/lang-id/${LANG}`,
     transform: d => tree(d.categories),
   },
 
   // flat product list for a vehicle, grouped by category
   products: {
+    parent: FROM_ENGINES,
     path: `/category/type-id/1/list-products-names-with-category?vehicleId={vehicleId}&langId=${LANG}`,
     listKey: 'products',
     maxPages: 7,
@@ -76,7 +87,8 @@ export const LEVELS = {
   },
 
   // OEM numbers for a vehicle, grouped by product type
-   oem: {
+  oem: {
+    parent: FROM_ENGINES,
     path: `/articles-oem/selecting-oem-parts-vehicle-modification-description-product-group/type-id/1/vehicle-id/{vehicleId}/lang-id/${LANG}/search-param/filter`,
     listKey: 'oemNumbers',
     maxPages: 2, // 200 numbers is enough to start, and saves quota

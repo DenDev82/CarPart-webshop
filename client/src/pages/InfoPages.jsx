@@ -7,7 +7,7 @@ export function PageHead({ title, text }) {
   return (
     <section className="page-hero">
       <div className="wrap">
-        <div className="crumbs light"><a href="#/">Početna</a> / {title}</div>
+        <div className="crumbs light"><a href="/">Početna</a> / {title}</div>
         <h1>{title}</h1>
         {text && <p>{text}</p>}
       </div>

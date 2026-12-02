@@ -1,4 +1,4 @@
-// Try any RapidAPI endpoint once and see what it returns.
+// Try any catalog API endpoint once and see what it returns.
 // Usage (from the server folder):
 //   npm run probe -- "/manufacturers/list/type-id/1"
 //   npm run probe -- "/manufacturers/list/type-id/1" --fresh   (ignore the cache, really call the API)
@@ -40,7 +40,10 @@ function shape(value, depth = 0) {
 await mongoose.connect(config.mongoUri);
 try {
   // maxAgeDays 0 = the cached copy is always "too old", so the API is really called
-  const data = await cachedCall(apiPath, FRESH ? 0 : 30);
+  const data = await cachedCall(apiPath, {
+    maxAgeDays: FRESH ? 0 : config.cacheDays,
+    stale: !FRESH, // with --fresh, show the real error instead of an old copy
+  });
   console.log(FRESH ? '(fresh answer from the API)\n' : '(from cache if it was there, else from the API)\n');
 
   const dir = path.resolve('../data/raw');
