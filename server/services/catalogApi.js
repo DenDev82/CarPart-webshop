@@ -41,7 +41,21 @@ async function liveCall(pathAndQuery) {
   const headers = { [config.apiKeyHeader]: config.rapidKey };
   if (config.rapidHost) headers['x-rapidapi-host'] = config.rapidHost;
 
-  const res = await fetch(base + pathAndQuery, { headers });
+  let res;
+  try {
+    res = await fetch(base + pathAndQuery, { headers });
+  } catch (e) {
+    // the request never reached the API (wrong address, no internet, firewall...):
+    // give the call back to today's budget and show the real reason
+    await ApiUsage.updateOne({ day: today() }, { $inc: { calls: -1 } });
+    const c = e.cause || {};
+    const err = new Error(
+      `Could not reach ${base} (${c.code || ''} ${c.message || e.message}). ` +
+        'Check RAPIDAPI_HOST / API_BASE_URL in server/.env and your internet connection.'
+    );
+    err.networkError = true;
+    throw err;
+  }
   if (!res.ok) {
     // the API's own explanation, e.g. "Invalid API key" or "You are not subscribed to this API"
     const why = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);

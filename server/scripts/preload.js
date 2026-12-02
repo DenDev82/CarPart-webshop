@@ -32,7 +32,7 @@ async function load(level, params) {
   try {
     return await fetchLevel(level, params);
   } catch (e) {
-    if (e.limitReached || e.authError) throw new Stop(e.message);
+    if (e.limitReached || e.authError || e.networkError) throw new Stop(e.message);
     throw e;
   }
 }
