@@ -160,3 +160,73 @@ select:disabled {
   padding: 24px;
   color: var(--mut);
 }
+h2 {
+  font-size: 22px;
+  margin: 24px 0 8px;
+}
+.search.small {
+  font-size: 16px;
+  padding: 10px 12px;
+  border-width: 1px;
+  margin-bottom: 10px;
+}
+.error {
+  color: var(--bad);
+  font-size: 14px;
+}
+.panel {
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+  margin: 12px 0;
+}
+button.plate {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+button.plate:hover {
+  filter: brightness(0.92);
+}
+.group {
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 8px 0;
+}
+.group summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+.chip {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--acc);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  padding: 0;
+}

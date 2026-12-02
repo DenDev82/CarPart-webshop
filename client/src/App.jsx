@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react';
 import { getParts } from './api.js';
-import VehicleSelector from './components/VehicleSelector.jsx';
+import VehiclePicker from './components/VehiclePicker.jsx';
+import CategoryBrowser from './components/CategoryBrowser.jsx';
 import PartCard from './components/PartCard.jsx';
 
 export default function App() {
   const [q, setQ] = useState('');
-  const [vehicle, setVehicle] = useState({ make: '', model: '', engine: '' });
+  const [vehicle, setVehicle] = useState({ manufacturerId: '', modelId: '', vehicleId: '' });
   const [parts, setParts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  // fetch parts whenever the search or vehicle changes (waits 250 ms while typing)
+  // direct search in YOUR shop (name, part number, OEM number)
   useEffect(() => {
+    if (!q.trim()) { setParts([]); return; }
     setLoading(true);
-    const timer = setTimeout(() => {
-      getParts({ q, ...vehicle })
-        .then(setParts)
-        .finally(() => setLoading(false));
+    const t = setTimeout(() => {
+      getParts({ q }).then(setParts).finally(() => setLoading(false));
     }, 250);
-    return () => clearTimeout(timer);
-  }, [q, vehicle]);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const searching = q.trim().length > 0;
 
   return (
     <>
@@ -28,25 +30,34 @@ export default function App() {
 
       <main className="wrap">
         <h1>Pronađi dio za svoj auto</h1>
-        <p className="muted">Odaberi marku, model i motor, ili upiši OEM broj sa starog dijela.</p>
+        <p className="muted">Odaberi vozilo i kategoriju, ili upiši naziv ili OEM broj.</p>
 
         <input
           className="search"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="OEM broj, npr. 03L115562"
+          placeholder="Pretraga: naziv, broj dijela ili OEM broj"
         />
 
-        <VehicleSelector value={vehicle} onChange={setVehicle} />
-
-        <p className="muted">{loading ? 'Učitavam…' : parts.length + ' rezultata'}</p>
-
-        <div className="grid">
-          {parts.map(p => <PartCard key={p._id} part={p} />)}
-          {!loading && parts.length === 0 && (
-            <div className="empty">Nema rezultata. Probaj kraći dio broja ili drugi motor.</div>
-          )}
-        </div>
+        {searching ? (
+          <>
+            <p className="muted">
+              {loading ? 'Tražim…' : parts.length + ' rezultata u našoj ponudi'}{' '}
+              <button className="link" onClick={() => setQ('')}>Nazad na katalog</button>
+            </p>
+            <div className="grid">
+              {parts.map(p => <PartCard key={p._id} part={p} />)}
+              {!loading && parts.length === 0 && (
+                <div className="empty">Trenutno nemamo taj dio. Pošalji upit i javit ćemo ti cijenu.</div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <VehiclePicker value={vehicle} onChange={setVehicle} />
+            <CategoryBrowser vehicleId={vehicle.vehicleId} onPickOem={setQ} />
+          </>
+        )}
       </main>
     </>
   );

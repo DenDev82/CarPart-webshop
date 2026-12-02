@@ -5,7 +5,8 @@
     "dev": "node --watch index.js",
     "start": "node index.js",
     "import": "node scripts/import-roster.js",
-    "enrich": "node scripts/enrich.js"
+    "enrich": "node scripts/enrich.js",
+    "test:api": "node scripts/testApi.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

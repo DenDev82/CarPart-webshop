@@ -1,13 +1,18 @@
 const get = async url => {
   const r = await fetch(url);
-  if (!r.ok) throw new Error('Request failed: ' + r.status);
+  if (!r.ok) {
+    let msg = 'Greška ' + r.status;
+    try { msg = (await r.json()).error || msg; } catch {}
+    throw new Error(msg);
+  }
   return r.json();
 };
 
 const qs = obj =>
   new URLSearchParams(Object.fromEntries(Object.entries(obj).filter(([, v]) => v))).toString();
 
-export const getMakes = () => get('/api/filters/makes');
-export const getModels = make => get('/api/filters/models?' + qs({ make }));
-export const getEngines = (make, model) => get('/api/filters/engines?' + qs({ make, model }));
+// your own shop parts (from MongoDB)
 export const getParts = params => get('/api/parts?' + qs(params));
+
+// the catalog (from RapidAPI via your server): manufacturers, models, engines, products, oem
+export const cat = (level, params = {}) => get(`/api/catalog/${level}?` + qs(params));
