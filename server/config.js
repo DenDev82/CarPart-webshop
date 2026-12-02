@@ -11,6 +11,11 @@ export const config = {
   port: process.env.PORT || 4000,
   adminKey: clean(process.env.ADMIN_KEY),
 
+  // secret used to sign login cookies. Long random text; changing it logs everyone out.
+  sessionSecret: clean(process.env.SESSION_SECRET),
+  // login cookie only over https (on automatically in production)
+  secureCookies: process.env.NODE_ENV === 'production' || clean(process.env.COOKIE_SECURE) === '1',
+
   // the API key: API_KEY (apiprofile.com and others) or RAPIDAPI_KEY (RapidAPI)
   rapidKey: clean(process.env.API_KEY || process.env.RAPIDAPI_KEY),
   rapidHost: host(process.env.RAPIDAPI_HOST),

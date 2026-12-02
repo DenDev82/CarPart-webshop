@@ -64,7 +64,10 @@ export default function VehiclePicker({ value, onChange }) {
             const label = [make?.name, model?.name, engine?.name, engine?.kw && `${engine.kw} kW`]
               .filter(Boolean)
               .join(' ');
-            onChange({ manufacturerId, modelId, vehicleId: e.target.value, label });
+            onChange({
+              manufacturerId, modelId, vehicleId: e.target.value, label,
+              makeName: make?.name || '', modelName: model?.name || '', engineName: engine ? engineLabel(engine) : '',
+            });
           }}
           aria-label="Motor"
         >

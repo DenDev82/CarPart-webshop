@@ -2,6 +2,7 @@ import Icon from './Icon.jsx';
 import Placeholder from './Placeholder.jsx';
 import { CATEGORIES } from '../data/categories.js';
 import { waLink } from '../data/shop.js';
+import AddToCart from './AddToCart.jsx';
 
 export default function PartCard({ part }) {
   const oem = part.oem || [];
@@ -50,9 +51,13 @@ export default function PartCard({ part }) {
             <span className="price-ask">Upit za cijenu</span>
           )}
         </div>
-        <a className="btn btn-blue btn-sm" href={waLink(msg)}>
-          <Icon name="chat" size={18} /> {hasPrice ? 'Naruči' : 'Pošalji upit'}
-        </a>
+        {hasPrice ? (
+          <AddToCart kind="part" thing={part} />
+        ) : (
+          <a className="btn btn-blue btn-sm" href={waLink(msg)}>
+            <Icon name="chat" size={18} /> Pošalji upit
+          </a>
+        )}
       </div>
     </article>
   );

@@ -1,7 +1,7 @@
-import { Router } from 'express';
+import { safeRouter } from '../services/safeRouter.js';
 import { Tire } from '../models/Tire.js';
 
-const router = Router();
+const router = safeRouter();
 
 // a size value from the address, e.g. ?w=205; anything else (text, tricks like w[$ne]=1) is ignored
 const num = (v, min, max) => {

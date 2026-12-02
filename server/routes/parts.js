@@ -1,11 +1,10 @@
-import { Router } from "express";
+import { safeRouter } from '../services/safeRouter.js';
 import { Part, norm } from "../models/Part.js";
+import { text } from '../services/text.js';
 
-const router = Router();
+const router = safeRouter();
 const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// query values must be plain short text (blocks tricks like ?make[$ne]=x and huge searches)
-const text = (v, max = 60) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 const distinctFit = async (match, field) =>
   (
@@ -63,6 +62,13 @@ router.post('/parts/by-oem', async (req, res) => {
   const re = new RegExp('(^|\\|)(' + numbers.map(escapeRegex).join('|') + ')(\\||$)');
   const parts = await Part.find({ searchKey: re }).sort({ stock: -1, price: 1 }).limit(300).lean();
   res.json(parts);
+});
+
+// parts the admin added for one car (picked from the lists), for the vehicle page
+router.get('/parts/by-vehicle', async (req, res) => {
+  const vehicleId = text(req.query.vehicleId, 12);
+  if (!/^\d+$/.test(vehicleId)) return res.json([]);
+  res.json(await Part.find({ 'fits.vehicleId': vehicleId }).sort({ stock: -1, price: 1 }).limit(300).lean());
 });
 
 export default router;

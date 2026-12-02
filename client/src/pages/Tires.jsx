@@ -5,6 +5,7 @@ import Placeholder from '../components/Placeholder.jsx';
 import { PageHead } from './InfoPages.jsx';
 import { go } from '../router.js';
 import { waLink } from '../data/shop.js';
+import AddToCart from '../components/AddToCart.jsx';
 import { load, save } from '../storage.js';
 import { SEASONS, WIDTHS, PROFILES, RIMS, seasonOf, sizeLabel } from '../data/tires.js';
 
@@ -161,9 +162,7 @@ function TireRow({ tire }) {
   const name = [tire.brand, tire.model].filter(Boolean).join(' ');
   const hasPrice = tire.price > 0;
   const inStock = tire.stock > 0;
-  const msg = hasPrice
-    ? `Pozdrav, želim naručiti ${qty} kom: ${name} ${size} (${season.name}), ${tire.price.toFixed(2)} KM/kom. Plaćanje pouzećem.`
-    : `Pozdrav, zanima me cijena: ${qty} kom ${name} ${size} (${season.name}).`;
+  const msg = `Pozdrav, zanima me cijena: ${qty} kom ${name} ${size} (${season.name}).`;
   const label = [tire.fuel && `Potrošnja ${tire.fuel}`, tire.wet && `Mokro ${tire.wet}`, tire.noise && `Buka ${tire.noise} dB`].filter(Boolean);
 
   return (
@@ -194,9 +193,13 @@ function TireRow({ tire }) {
           <select value={qty} onChange={e => setQty(Number(e.target.value))} aria-label="Količina">
             {[1, 2, 4].map(n => <option key={n} value={n}>{n} kom</option>)}
           </select>
-          <a className={'btn btn-sm ' + (hasPrice ? 'btn-yellow' : 'btn-blue')} href={waLink(msg)}>
-            <Icon name="chat" size={18} /> {hasPrice ? 'Kupi' : 'Upit'}
-          </a>
+          {hasPrice ? (
+            <AddToCart kind="tire" thing={tire} qty={qty} />
+          ) : (
+            <a className="btn btn-sm btn-blue" href={waLink(msg)}>
+              <Icon name="chat" size={18} /> Upit
+            </a>
+          )}
         </div>
       </div>
     </article>
