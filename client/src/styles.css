@@ -269,6 +269,42 @@ div.ph .icon { width: 56px; height: 56px; stroke-width: 1.4; }
 .panel { background: var(--surface); border: 2px solid var(--yellow); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 18px; }
 
+/* main category cards for a vehicle */
+.pg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.pg-card {
+  display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius);
+  box-shadow: var(--shadow); border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s;
+}
+.pg-card:hover { border-color: var(--yellow); transform: translateY(-2px); }
+.pg-top { display: flex; gap: 12px; padding: 22px 22px 16px; flex: 1; }
+.pg-text { flex: 1; min-width: 0; }
+.pg-card h3 { font-size: 24px; color: var(--navy); margin-bottom: 10px; }
+.pg-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pg-link {
+  background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left;
+  font: 500 15px/1.35 'Barlow', sans-serif; color: var(--ink);
+}
+.pg-link:hover { color: var(--blue); text-decoration: underline; }
+.pg-img { width: 110px; height: 110px; border-radius: 12px; flex-shrink: 0; align-self: center; }
+div.pg-img .icon { width: 46px; height: 46px; }
+.pg-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 22px; padding: 14px 0 18px; border-top: 1px solid var(--line);
+}
+.btn-outline { background: #fff; color: var(--navy); border: 2px solid var(--navy); padding: 9px 18px; font-size: 15px; }
+.btn-outline:hover { background: var(--navy); color: var(--yellow); }
+.crumb-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.back { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--blue); font: 700 15px 'Barlow', sans-serif; }
+.back:hover { text-decoration: underline; }
+.flip { transform: rotate(180deg); }
+.subgroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.subgroup { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 4px solid var(--yellow); padding: 14px 0 0; }
+.subgroup h4 { font-size: 18px; color: var(--navy); padding: 0 16px 10px; text-transform: uppercase; }
+.chips.flat { padding: 0 16px 16px; }
+.found .chips.flat { padding: 0; }
+.chip-group { color: var(--mut); font-size: 12px; margin-left: 4px; }
+.chip.on .chip-group { color: #d4ddf5; }
+
 /* OEM / number plates */
 .codes { display: flex; flex-wrap: wrap; gap: 6px; }
 .plate {
@@ -489,7 +525,10 @@ a.ccard:hover { transform: translateY(-3px); }
   .tile-body span, .tile-arrow { display: none; }
   .promos { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
-  .groups { grid-template-columns: 1fr; }
+  .groups, .pg-grid, .subgroups { grid-template-columns: 1fr; }
+  .pg-top { padding: 18px 16px 12px; }
+  .pg-foot { margin: 0 16px; }
+  .pg-img { width: 84px; height: 84px; }
   .contact-cards { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .card-foot { flex-wrap: wrap; }
