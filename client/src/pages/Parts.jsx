@@ -10,18 +10,17 @@ import { href } from '../router.js';
 export default function Parts({ params }) {
   const q = params.q || '';
   const kat = params.kat || '';
-  const [parts, setParts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // the answer remembers which search it belongs to; while it doesn't match, we're loading
+  const key = q + '|' + kat;
+  const [res, setRes] = useState({ key: null, parts: [], error: '' });
+  const loading = res.key !== key;
+  const { parts, error } = res;
 
   useEffect(() => {
-    setLoading(true);
-    setError('');
     getParts({ q, cat: kat })
-      .then(setParts)
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [q, kat]);
+      .then(list => setRes({ key, parts: list, error: '' }))
+      .catch(e => setRes({ key, parts: [], error: e.message }));
+  }, [key, q, kat]);
 
   const catName = CATEGORIES.find(c => c.key === kat)?.name || kat;
   const title = q ? `Rezultati za „${q}“` : catName || 'Svi dijelovi';

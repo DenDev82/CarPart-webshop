@@ -21,7 +21,7 @@ export default function App() {
 
   return (
     <>
-      <Header page={page} q={params.q || ''} />
+      <Header key={window.location.hash} page={page} q={params.q || ''} />
       <main>{content}</main>
       <Footer />
     </>

@@ -1,6 +1,6 @@
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
-import { NAV } from './Header.jsx';
+import { NAV } from '../data/nav.js';
 import { SHOP, waLink, telLink } from '../data/shop.js';
 import { href } from '../router.js';
 

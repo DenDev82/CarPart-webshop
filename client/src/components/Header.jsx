@@ -1,24 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import { SHOP, waLink, telLink } from '../data/shop.js';
 import { go, href } from '../router.js';
-
-export const NAV = [
-  ['kategorije', 'Kategorije'],
-  ['dijelovi', 'Svi dijelovi'],
-  ['o-nama', 'O nama'],
-  ['faq', 'FAQ'],
-  ['kontakt', 'Kontakt'],
-];
+import { NAV } from '../data/nav.js';
 
 export default function Header({ page, q = '' }) {
   const [text, setText] = useState(q);
   const [open, setOpen] = useState(false);
-
-  // keep the box in sync when the search changes from another place
-  useEffect(() => setText(q), [q]);
-  useEffect(() => setOpen(false), [page]);
+  // (App gives the header a new "key" on every page change, which resets the
+  //  search box and closes the mobile menu)
 
   const submit = e => {
     e.preventDefault();
