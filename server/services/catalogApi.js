@@ -45,6 +45,12 @@ async function liveCall(pathAndQuery) {
   if (!res.ok) {
     const err = new Error(`API error ${res.status} on ${pathAndQuery}`);
     if (res.status === 429) err.limitReached = true; // the API itself says: no more today
+    if (res.status === 401 || res.status === 403) {
+      // key rejected: the call did no work, so give it back to today's budget
+      await ApiUsage.updateOne({ day: today() }, { $inc: { calls: -1 } });
+      err.authError = true;
+      err.message = `API key rejected (${res.status}). Check RAPIDAPI_KEY / RAPIDAPI_HOST in server/.env`;
+    }
     throw err;
   }
   return res.json();
