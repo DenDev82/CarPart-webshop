@@ -32,7 +32,7 @@ async function load(level, params) {
   try {
     return await fetchLevel(level, params);
   } catch (e) {
-    if (e.limitReached || e.authError || e.networkError) throw new Stop(e.message);
+    if (e.limitReached || e.authError || e.networkError || e.formatError) throw new Stop(e.message);
     throw e;
   }
 }
@@ -97,7 +97,7 @@ try {
           break;
         }
         console.log(`! ${m.make} ${m.name}: ${e.message}`);
-        if (++errors >= 5) { stopped = '5 errors in a row, check the API key and the network'; break; }
+        if (++errors >= 2) { stopped = '2 errors in a row, stopping to save calls'; break; }
         continue;
       }
       errors = 0;

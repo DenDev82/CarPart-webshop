@@ -79,12 +79,21 @@ export async function readCache(pathAndQuery, maxAgeDays = 30) {
   return null;
 }
 
-// MongoDB first, the API only if the answer is missing or older than maxAgeDays
-export async function cachedCall(pathAndQuery, maxAgeDays = 30) {
+// MongoDB first, the API only if the answer is missing or older than maxAgeDays.
+// check(data): optional; if it returns false the answer is NOT cached and an error is thrown
+// (so a wrong-format answer is never saved as if it were real data).
+export async function cachedCall(pathAndQuery, maxAgeDays = 30, check) {
   const hit = await readCache(pathAndQuery, maxAgeDays);
   if (hit) return hit;
 
   const data = await liveCall(pathAndQuery);
+  if (check && !check(data)) {
+    const err = new Error(
+      `Unexpected answer format on ${pathAndQuery}: ${JSON.stringify(data).slice(0, 200)}`
+    );
+    err.formatError = true;
+    throw err;
+  }
   await CacheEntry.findOneAndUpdate(
     { key: pathAndQuery },
     { data, fetchedAt: new Date() },

@@ -16,7 +16,9 @@ export async function fetchLevel(name, params = {}, { cacheOnly = false } = {}) 
     path = path.replaceAll(`{${key}}`, v);
   }
 
-  const call = cacheOnly ? readCache : cachedCall;
+  // a paged answer must contain its list; anything else is an error, not data
+  const check = level.listKey ? d => Array.isArray(d?.[level.listKey]) : d => d && typeof d === 'object';
+  const call = p => (cacheOnly ? readCache(p) : cachedCall(p, 30, check));
   // adds ?page= or &page= depending on whether the path already has a query string
   const pageUrl = n => `${path}${path.includes('?') ? '&' : '?'}page=${n}&perPage=100`;
 
@@ -26,7 +28,12 @@ export async function fetchLevel(name, params = {}, { cacheOnly = false } = {}) 
     const first = await call(pageUrl(1));
     if (!first) return null;
     data = [...(first[level.listKey] || [])];
-    const last = Math.min(first.totalPages || 1, level.maxPages || 99);
+    // never more than maxPages (default 3) pages, whatever the API says
+    const maxPages = level.maxPages || 3;
+    const last = Math.min(Number(first.totalPages) || 1, maxPages);
+    if (!cacheOnly && Number(first.totalPages) > maxPages) {
+      console.warn(`[catalog] ${name}: ${first.totalPages} pages available, only ${maxPages} loaded`);
+    }
     for (let p = 2; p <= last; p++) {
       const next = await call(pageUrl(p));
       if (!next) return null;

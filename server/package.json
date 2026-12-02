@@ -6,7 +6,8 @@
     "start": "node index.js",
     "import": "node scripts/import-roster.js",
     "probe": "node scripts/probe.js",
-    "preload": "node scripts/preload.js"
+    "preload": "node scripts/preload.js",
+    "usage": "node scripts/usage.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
