@@ -5,10 +5,12 @@ import Home from './pages/Home.jsx';
 import Parts from './pages/Parts.jsx';
 import { Categories, About, Faq, Contact } from './pages/InfoPages.jsx';
 import Vin from './pages/Vin.jsx';
+import Tires from './pages/Tires.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { useRoute } from './router.js';
 import { CATEGORIES } from './data/categories.js';
 import { SHOP } from './data/shop.js';
+import { load, save } from './storage.js';
 
 // the title shown in the browser tab and in Google results
 const TITLES = {
@@ -19,12 +21,26 @@ const TITLES = {
   faq: 'Česta pitanja',
   kontakt: 'Kontakt',
   vin: 'Pretraga po broju šasije (VIN)',
+  gume: 'Gume',
+};
+
+const NO_VEHICLE = { manufacturerId: '', modelId: '', vehicleId: '', label: '' };
+
+// the car chosen on the last visit (only plain short text is accepted from storage)
+const savedVehicle = () => {
+  const v = load('vozilo', {});
+  const clean = {};
+  for (const k of Object.keys(NO_VEHICLE)) clean[k] = typeof v[k] === 'string' ? v[k].slice(0, 120) : '';
+  return clean;
 };
 
 export default function App() {
   const { page, params } = useRoute();
-  // the chosen vehicle stays selected while you move between pages
-  const [vehicle, setVehicle] = useState({ manufacturerId: '', modelId: '', vehicleId: '' });
+  // the chosen vehicle stays selected while you move between pages, and after a reload
+  const [vehicle, setVehicle] = useState(savedVehicle);
+  useEffect(() => {
+    save('vozilo', vehicle.manufacturerId ? vehicle : null);
+  }, [vehicle]);
 
   useEffect(() => {
     let title = TITLES[page] ?? 'Stranica nije pronađena';
@@ -40,7 +56,8 @@ export default function App() {
   else if (page === 'faq') content = <Faq />;
   else if (page === 'kontakt') content = <Contact />;
   else if (page === 'vin') content = <Vin />;
-  else if (page === '') content = <Home vehicle={vehicle} setVehicle={setVehicle} />;
+  else if (page === 'gume') content = <Tires params={params} />;
+  else if (page === '') content = <Home vehicle={vehicle} setVehicle={setVehicle} clearVehicle={() => setVehicle(NO_VEHICLE)} />;
   else content = <NotFound />;
 
   return (

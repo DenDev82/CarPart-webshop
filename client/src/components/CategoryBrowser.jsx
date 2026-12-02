@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getPartsByOem } from '../api.js';
 import { useCatalog } from '../useCatalog.js';
 import { groupParts, normText, normNo } from '../data/partGroups.js';
+import { load, save } from '../storage.js';
 import Icon from './Icon.jsx';
 import Placeholder from './Placeholder.jsx';
 import PartRow from './PartRow.jsx';
@@ -43,11 +44,20 @@ export default function CategoryBrowser({ vehicleId, vehicleLabel, onPickOem }) 
   const products = useCatalog('products', { vehicleId }, Boolean(vehicleId));
   const groups = useMemo(() => groupParts(products.data), [products.data]);
 
-  const [openKey, setOpenKey] = useState(null); // open category (null = cards)
-  const [productId, setProductId] = useState(null); // selected part type (null = whole category)
+  // the open category is remembered for this car, so a page reload brings you back to it
+  const [remembered] = useState(() => {
+    const r = load('kategorija', {});
+    return r.vehicleId === vehicleId ? r : {};
+  });
+  const [openKey, setOpenKey] = useState(typeof remembered.openKey === 'string' ? remembered.openKey : null); // null = cards
+  const [productId, setProductId] = useState(remembered.productId ?? null); // selected part type (null = whole category)
   const [filter, setFilter] = useState('');
-  const [oemWanted, setOemWanted] = useState(false); // OEM numbers load the first time a category opens
+  const [oemWanted, setOemWanted] = useState(Boolean(remembered.openKey)); // OEM numbers load the first time a category opens
   const top = useRef(null);
+
+  useEffect(() => {
+    if (vehicleId) save('kategorija', { vehicleId, openKey, productId });
+  }, [vehicleId, openKey, productId]);
 
   const oem = useCatalog('oem', { vehicleId }, oemWanted && Boolean(vehicleId));
   const oemMap = useMemo(() => new Map(oem.data.map(o => [normText(o.product), o.numbers])), [oem.data]);

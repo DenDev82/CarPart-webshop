@@ -21,21 +21,22 @@ export const href = (page, params = {}) => {
   return '/' + page + (q ? '?' + q : '');
 };
 
-export const navigate = url => {
+// keepScroll: stay where you are on the page (e.g. when changing a filter)
+export const navigate = (url, { keepScroll = false } = {}) => {
   if (url === window.location.pathname + window.location.search) return;
   window.history.pushState(null, '', url);
-  window.dispatchEvent(new Event(NAV_EVENT));
+  window.dispatchEvent(new CustomEvent(NAV_EVENT, { detail: { keepScroll } }));
 };
 
-export const go = (page, params) => navigate(href(page, params));
+export const go = (page, params, opts) => navigate(href(page, params), opts);
 
 export function useRoute() {
   const [route, setRoute] = useState(parse);
 
   useEffect(() => {
-    const onChange = () => {
+    const onChange = e => {
       setRoute(parse());
-      window.scrollTo({ top: 0 });
+      if (!e.detail?.keepScroll) window.scrollTo({ top: 0 });
     };
     // a click on one of our own links: switch page without reloading
     const onClick = e => {

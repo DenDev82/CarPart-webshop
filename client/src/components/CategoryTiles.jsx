@@ -8,7 +8,7 @@ export default function CategoryTiles({ limit }) {
   return (
     <div className="tiles">
       {list.map(c => (
-        <a key={c.key} className="tile" href={href('dijelovi', { kat: c.key })}>
+        <a key={c.key} className="tile" href={c.page ? href(c.page) : href('dijelovi', { kat: c.key })}>
           <Placeholder img={c.img} icon={c.icon} label={c.name} className="tile-img" />
           <div className="tile-body">
             <b>{c.name}</b>

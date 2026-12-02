@@ -414,6 +414,37 @@ div.pg-img .icon { width: 46px; height: 46px; }
 .stock-tag.in { background: var(--ok); color: #fff; }
 .stock-tag.out { background: var(--navy); color: var(--yellow); }
 
+/* ===== tires page ===== */
+.tire-search { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border-top: 4px solid var(--yellow); padding: 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px; }
+.tire-size { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.tire-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); }
+.tire-field select { min-width: 110px; padding: 11px 12px; border: 2px solid var(--line); border-radius: 10px; font: 600 17px 'Barlow', sans-serif; color: var(--navy); background: #fff; }
+.tire-field select:focus { border-color: var(--sky); outline: 0; }
+.tire-sep { font: 800 26px var(--head); color: var(--navy); padding-bottom: 8px; }
+.tire-size .link { padding-bottom: 14px; }
+.tire-search .chips { padding: 0; }
+.tire-help { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--mut); font-size: 14px; }
+.tire-help .icon { color: var(--sky); }
+.side button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; text-align: left; font: 500 15px 'Barlow', sans-serif; color: var(--ink); }
+.side button .icon { color: var(--sky); }
+.side button:hover { background: var(--sky-soft); }
+.side button.active { background: var(--navy); color: #fff; }
+.side button.active .icon { color: var(--yellow); }
+.side .count { margin-left: auto; font-size: 13px; color: var(--mut); }
+.side button.active .count { color: var(--navy); }
+.tire-side h4 + button { margin-top: 0; }
+.tire-side h4:not(:first-child) { margin-top: 10px; }
+.season-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 13px; }
+.season-tag.ljetne { background: #fff6c2; color: #6b5a00; }
+.season-tag.zimske { background: var(--sky-soft); color: var(--blue); }
+.season-tag.cjelogodisnje { background: #e3f4e8; color: #1f6b3a; }
+.tag { font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: var(--navy); color: #fff; }
+.qty-buy { display: flex; gap: 6px; width: 100%; }
+.qty-buy select { padding: 0 8px; border: 2px solid var(--line); border-radius: 10px; font: 600 15px 'Barlow', sans-serif; background: #fff; }
+.qty-buy .btn { flex: 1; justify-content: center; }
+.saved-car { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; font-size: 14px; color: var(--ok); font-weight: 600; }
+.saved-car .link { margin-left: auto; font-size: 14px; }
+
 /* ===== info pages ===== */
 .page-hero { background: linear-gradient(120deg, var(--navy), var(--blue)); color: #fff; padding: 40px 0 44px; position: relative; overflow: hidden; }
 .page-hero::after { content: ''; position: absolute; right: 0; bottom: 0; width: 40%; height: 6px; background: var(--yellow); }
@@ -544,6 +575,7 @@ a.ccard:hover { transform: translateY(-3px); }
   .side { position: static; display: flex; gap: 6px; overflow-x: auto; padding: 8px; }
   .side h4 { display: none; }
   .side a { white-space: nowrap; flex-shrink: 0; }
+  .side button { white-space: nowrap; flex-shrink: 0; width: auto; }
   .about, .contact-grid, .vin-page { grid-template-columns: 1fr; }
   .contact-cards { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -587,6 +619,12 @@ a.ccard:hover { transform: translateY(-3px); }
   .prow-img { height: 72px; }
   .prow-buy { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .prow-buy .btn { width: 100%; }
+  .prow-buy .qty-buy .btn { width: auto; }
+  .tire-size { gap: 6px; }
+  .tire-field select { min-width: 0; width: 82px; padding: 10px 8px; }
+  .tire-sep { font-size: 20px; }
+  .tire-size .link { font-size: 14px; }
+  .tire-side { flex-wrap: wrap; }
   .prow-info h3 { font-size: 19px; }
   .pg-img { width: 84px; height: 84px; }
   .contact-cards { grid-template-columns: 1fr; }
