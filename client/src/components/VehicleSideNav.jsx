@@ -5,18 +5,20 @@ import Icon from './Icon.jsx';
 //  groups:   from groupParts()
 //  openKey:  the selected category; productId: the selected part type (or null = whole category)
 export default function VehicleSideNav({ groups, openKey, productId, onSelect }) {
-  // which categories are unfolded (the selected one always is)
+  // which categories are unfolded (the selected one starts unfolded)
   const [expanded, setExpanded] = useState(() => new Set([openKey]));
   const [mobileOpen, setMobileOpen] = useState(false); // on phones the menu is folded by default
 
   const toggle = key => {
     const next = new Set(expanded);
-    if (next.has(key) && key !== openKey) next.delete(key);
+    if (next.has(key)) next.delete(key);
     else next.add(key);
     setExpanded(next);
   };
 
   const choose = (key, id = null) => {
+    // clicking the name of the category you are already in just folds/unfolds it
+    if (key === openKey && id === null && productId === null) return toggle(key);
     setExpanded(new Set(expanded).add(key));
     setMobileOpen(false);
     onSelect(key, id);
@@ -34,7 +36,7 @@ export default function VehicleSideNav({ groups, openKey, productId, onSelect })
       <div className="vside-body">
         <h4>Kategorije</h4>
         {groups.map(g => {
-          const isOpen = expanded.has(g.key) || g.key === openKey;
+          const isOpen = expanded.has(g.key);
           return (
             <div key={g.key} className={'vgroup' + (g.key === openKey ? ' active' : '')}>
               <div className="vgroup-head">
