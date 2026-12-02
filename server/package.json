@@ -5,7 +5,8 @@
     "dev": "node --watch index.js",
     "start": "node index.js",
     "import": "node scripts/import-roster.js",
-    "probe": "node scripts/probe.js"
+    "probe": "node scripts/probe.js",
+    "preload": "node scripts/preload.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
