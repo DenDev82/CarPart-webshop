@@ -5,6 +5,7 @@
 //   npm run preload                  use the whole daily budget
 //   npm run preload -- --plan        no API calls: only shows what is left and what it costs
 //   npm run preload -- --reserve 10  leave 10 calls for customers browsing the site
+//   npm run preload -- --plan --show list the chosen model names (to trim preloadList.js)
 import mongoose from 'mongoose';
 import { config } from '../config.js';
 import { usageToday } from '../services/catalogApi.js';
@@ -16,6 +17,7 @@ const args = process.argv.slice(2);
 const PLAN = args.includes('--plan');
 const reserveAt = args.indexOf('--reserve');
 const RESERVE = reserveAt >= 0 ? Number(args[reserveAt + 1]) || 0 : 0;
+const SHOW = args.includes('--show');
 
 class Stop extends Error {}
 
@@ -63,13 +65,22 @@ try {
         if (e instanceof Stop) throw e;
         console.log(`! ${make.name}: ${e.message}`);
       }
-      if (!models) { makesMissing++; continue; }
+      if (!models) {
+        makesMissing++;
+        console.log(`${make.name}: model list not cached yet (about 2 calls; engine count unknown)`);
+        continue;
+      }
 
       const picked = pickModels(models, entry.models, MIN_YEAR);
       console.log(`${make.name}: ${picked.length} model generations to load`);
+      if (SHOW) for (const m of picked) console.log(`    ${m.name}  ${String(m.from ?? '').slice(0, 4)}-${String(m.to ?? '').slice(0, 4)}`);
       lists.push(picked.map(m => ({ ...m, make: make.name })));
     }
     needed += makesMissing * 2; // a model list is usually 1-3 pages
+    if (makesMissing) {
+      console.log(`\nNOTE: ${makesMissing} makes have no cached model list yet, so their engine lists are NOT`);
+      console.log('counted below. Run --plan again after the first real run for the full number.');
+    }
 
     // 3) engine lists, the most popular model of every make first
     const queue = roundRobin(lists);
