@@ -43,13 +43,15 @@ async function liveCall(pathAndQuery) {
 
   const res = await fetch(base + pathAndQuery, { headers });
   if (!res.ok) {
-    const err = new Error(`API error ${res.status} on ${pathAndQuery}`);
+    // the API's own explanation, e.g. "Invalid API key" or "You are not subscribed to this API"
+    const why = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+    const err = new Error(`API error ${res.status} on ${pathAndQuery}: ${why}`);
     if (res.status === 429) err.limitReached = true; // the API itself says: no more today
     if (res.status === 401 || res.status === 403) {
       // key rejected: the call did no work, so give it back to today's budget
       await ApiUsage.updateOne({ day: today() }, { $inc: { calls: -1 } });
       err.authError = true;
-      err.message = `API key rejected (${res.status}). Check RAPIDAPI_KEY / RAPIDAPI_HOST in server/.env`;
+      err.message = `API key rejected (${res.status}): ${why}`;
     }
     throw err;
   }
